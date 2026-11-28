@@ -1,2 +1,128 @@
-@media(max-width:991.98px){.sidebar{transform:translateX(-100%);transition:transform .25s}.sidebar.show{transform:translateX(0);box-shadow:15px 0 35px #10182a33}.main-area{margin-left:0}.topbar{padding:0 22px}.content-wrap{padding:24px 22px}.footer{padding:16px 22px}}
-@media(max-width:575.98px){.topbar{height:72px;padding:0 14px}.topbar h1{font-size:18px}.top-actions{gap:9px}.today-label{display:none}.content-wrap{padding:19px 14px}.welcome-row,.section-intro{align-items:flex-start;flex-direction:column}.welcome-row .btn{width:100%}.panel{padding:17px 14px}.metric-card{min-height:130px;padding:15px}.metric-value{font-size:22px}.customer-result{align-items:flex-start;flex-direction:column}.product-result{align-items:flex-start}.product-result-meta{min-width:90px}.footer{padding:14px}.panel-heading{align-items:flex-start}}
+/* ==========================================
+   RESPONSIVE DESIGN FOR TABLETS AND SMALL LAPTOPS
+   Applies when screen width is 991.98px or less
+========================================== */
+
+@media (max-width: 991.98px) {
+
+    /* Hide sidebar by moving it outside the left side of the screen */
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s; /* Smooth animation when sidebar opens/closes */
+    }
+
+    /* Show sidebar when the 'show' class is added */
+    .sidebar.show {
+        transform: translateX(0);
+        box-shadow: 15px 0 35px #10182a33; /* Add shadow to separate sidebar from content */
+    }
+
+    /* Remove the left margin because sidebar is hidden */
+    .main-area {
+        margin-left: 0;
+    }
+
+    /* Adjust top navigation bar spacing */
+    .topbar {
+        padding: 0 22px;
+    }
+
+    /* Adjust main content spacing */
+    .content-wrap {
+        padding: 24px 22px;
+    }
+
+    /* Adjust footer spacing */
+    .footer {
+        padding: 16px 22px;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN FOR MOBILE DEVICES
+   Applies when screen width is 575.98px or less
+========================================== */
+
+@media (max-width: 575.98px) {
+
+    /* Reduce topbar height and horizontal spacing */
+    .topbar {
+        height: 72px;
+        padding: 0 14px;
+    }
+
+    /* Reduce heading font size for smaller screens */
+    .topbar h1 {
+        font-size: 18px;
+    }
+
+    /* Reduce spacing between topbar action buttons */
+    .top-actions {
+        gap: 9px;
+    }
+
+    /* Hide today's date label to save screen space */
+    .today-label {
+        display: none;
+    }
+
+    /* Reduce main content spacing */
+    .content-wrap {
+        padding: 19px 14px;
+    }
+
+    /* Stack welcome and section intro elements vertically */
+    .welcome-row,
+    .section-intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    /* Make welcome section button occupy full available width */
+    .welcome-row .btn {
+        width: 100%;
+    }
+
+    /* Reduce padding inside panels */
+    .panel {
+        padding: 17px 14px;
+    }
+
+    /* Adjust metric cards height and padding */
+    .metric-card {
+        min-height: 130px;
+        padding: 15px;
+    }
+
+    /* Reduce metric value font size */
+    .metric-value {
+        font-size: 22px;
+    }
+
+    /* Stack customer result elements vertically */
+    .customer-result {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    /* Align product result elements to the top */
+    .product-result {
+        align-items: flex-start;
+    }
+
+    /* Set minimum width for product metadata */
+    .product-result-meta {
+        min-width: 90px;
+    }
+
+    /* Reduce footer spacing */
+    .footer {
+        padding: 14px;
+    }
+
+    /* Align panel heading elements to the top */
+    .panel-heading {
+        align-items: flex-start;
+    }
+}

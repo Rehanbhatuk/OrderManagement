@@ -1017,14 +1017,103 @@
         </div>
 
 
-        <!-- Warning about payment creation limitation -->
-        <div class="alert alert-warning small-note">
+        <div class="panel">
 
-          <i class="bi bi-exclamation-triangle me-2"></i>
+          <div class="panel-heading">
+            <div>
+              <h3>Make Payment</h3>
+              <p>Submit a payment for an existing order.</p>
+            </div>
 
-          Payment creation is disabled in this UI:
-          your current <code>POST /payments/make</code> method accepts no request body
-          and creates an empty PaymentDto internally.
+            <span class="status-pill good">POST</span>
+          </div>
+
+          <form id="makePaymentForm">
+
+            <div class="row g-3">
+
+              <div class="col-md-6 col-xl-3">
+                <label for="makePaymentOrderId" class="form-label">
+                  Order ID
+                </label>
+
+                <input type="number"
+                       class="form-control"
+                       id="makePaymentOrderId"
+                       min="1"
+                       placeholder="Enter order ID"
+                       required>
+              </div>
+
+              <div class="col-md-6 col-xl-3">
+                <label for="makePaymentProductId" class="form-label">
+                  Product ID
+                </label>
+
+                <input type="number"
+                       class="form-control"
+                       id="makePaymentProductId"
+                       min="1"
+                       placeholder="Enter product ID"
+                       required>
+              </div>
+
+              <div class="col-md-6 col-xl-3">
+                <label for="makePaymentAmount" class="form-label">
+                  Payment Amount (₹)
+                </label>
+
+                <input type="number"
+                       class="form-control"
+                       id="makePaymentAmount"
+                       min="0.01"
+                       step="0.01"
+                       placeholder="Enter amount"
+                       required>
+              </div>
+
+              <div class="col-md-6 col-xl-3">
+                <label for="makePaymentMethod" class="form-label">
+                  Payment Method
+                </label>
+
+                <select class="form-select"
+                        id="makePaymentMethod"
+                        required>
+
+                  <option value="" selected disabled>
+                    Select method
+                  </option>
+
+                  <option value="CASH">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="CARD">Card</option>
+                  <option value="NET_BANKING">Net Banking</option>
+
+                </select>
+              </div>
+
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+
+              <button type="submit"
+                      class="btn btn-primary"
+                      id="makePaymentButton">
+
+                <i class="bi bi-credit-card me-2"></i>
+                Make Payment
+
+              </button>
+
+            </div>
+
+          </form>
+
+          <div id="makePaymentResult"
+               class="mt-3"
+               aria-live="polite">
+          </div>
 
         </div>
 

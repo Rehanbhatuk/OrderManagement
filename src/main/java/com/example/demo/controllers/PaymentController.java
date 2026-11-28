@@ -19,8 +19,6 @@ import java.util.List;
 public class PaymentController {
 
 
-    //Payment Controller in Github Folder
-
     private static final Logger log = LoggerFactory.getLogger(PaymentController.class);
 
     @Autowired
@@ -39,38 +37,42 @@ public class PaymentController {
             paymentValidator.validatePayment(paymentDto);
             paymentValidator.databaseValidator(paymentDto);
 
-            paymentService.makePayment(paymentDto);
+            boolean paymentProcessed = paymentService.makePayment(paymentDto);
 
-            log.info("Payment processed successfully");
+            if (!paymentProcessed) {
+                log.warn("Payment processing failed for Order ID: {}", paymentDto.getOrderid());
 
-            return ResponseEntity.ok("Payment processed successfully");
+                return ResponseEntity.badRequest().body("Payment could not be processed. Please check the payment details and available order balance.");
+            }
+
+            log.info("Payment processed successfully for Order ID: {}", paymentDto.getOrderid());
+
+            return ResponseEntity.ok("Payment processed successfully.");
 
         } catch (Exception e) {
-
             log.error("Failed to process payment", e);
-
             throw e;
         }
     }
 
 
-        @GetMapping("/get-by-status")
-        public List<PaymentDto> getPaymentByStatus(@RequestParam String status) {
+    @GetMapping("/get-by-status")
+    public List<PaymentDto> getPaymentByStatus(@RequestParam String status) {
 
-            log.trace("Entering getPaymentByStatus()");
+        log.trace("Entering getPaymentByStatus()");
 
-            log.debug("Fetching payments with status: {}", status);
+        log.debug("Fetching payments with status: {}", status);
 
-            List<PaymentDto> payments = paymentService.findPaymentsByStatus(status);
+        List<PaymentDto> payments = paymentService.findPaymentsByStatus(status);
 
-            if (payments.isEmpty()) {
-                log.warn("No payments found with status: {}", status);
-            } else {
-                log.info("Payments fetched successfully. Total: {}", payments.size());
-            }
-
-            return payments;
+        if (payments.isEmpty()) {
+            log.warn("No payments found with status: {}", status);
+        } else {
+            log.info("Payments fetched successfully. Total: {}", payments.size());
         }
+
+        return payments;
+    }
 
 
     @GetMapping("/get-payment-history")
@@ -109,7 +111,6 @@ public class PaymentController {
 
         return unpaidOrders;
     }
-
 
 
 }
