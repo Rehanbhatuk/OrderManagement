@@ -29,7 +29,6 @@ public class JwtConfig {
 
     @Bean
     public JwtDecoder jwtDecoder(SecretKey secretKey) {
-
         return NimbusJwtDecoder.withSecretKey(secretKey).build();
     }
 }
