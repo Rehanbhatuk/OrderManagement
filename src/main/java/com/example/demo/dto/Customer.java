@@ -23,4 +23,5 @@ public class Customer {
     Date registrationDate;
     String status;
     int id;
+    String password;
 }

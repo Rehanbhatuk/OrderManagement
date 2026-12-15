@@ -18,7 +18,7 @@ import java.util.List;
 @RequestMapping("/customer")
 @RestController
 
-//Customer controller
+
 public class CustomerController {
     @Autowired
     private CustomerValidator customerValidator;
@@ -29,7 +29,7 @@ public class CustomerController {
     private CustomerService customerService;
 
 
-    @PostMapping("/add")
+    @PostMapping("/register")
     public String addCustomer(@Valid @RequestBody Customer customer) {
 
 
@@ -47,6 +47,17 @@ public class CustomerController {
         log.info("Customer added successfully");
 
         return "Customer added successfully!";
+    }
+
+    @PostMapping("/delete")
+    public String deleteCustomer(@RequestParam int customerId){
+        log.trace("Entering deleteCustomer()");
+
+        customerService.deleteCustomer(customerId);
+
+        log.debug("Deleting customer");
+
+        return "Customer deleted.";
     }
 
 

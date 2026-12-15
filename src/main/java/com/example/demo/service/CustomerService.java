@@ -1,9 +1,11 @@
 package com.example.demo.service;
 
+//import com.example.demo.config.SecurityConfig;
 import com.example.demo.dto.Customer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,13 +16,36 @@ public class CustomerService {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public void addCustomer(Customer customer) {
 
-        String sql = "INSERT INTO customers(firstname, lastname, email, phone_number, registration_date, status) VALUES (?, ?, ?, ?, ?, ?)";
 
-        jdbcTemplate.update(sql, customer.getFirstName(), customer.getLastName(), customer.getEmail(), customer.getPhoneNumber(), customer.getRegistrationDate(), customer.getStatus());
+
+            String hashedPassword = passwordEncoder.encode(customer.getPassword());
+            customer.setPassword(hashedPassword);
+
+            String sql = "INSERT INTO customers(firstname, lastname, email, phone_number, password) VALUES (?, ?, ?, ?, ?)";
+
+            jdbcTemplate.update(sql, customer.getFirstName(), customer.getLastName(), customer.getEmail(), customer.getPhoneNumber(), customer.getPassword());
+
+
     }
 
+
+
+    public void deleteCustomer(int customerId) {
+
+        String sql = "UPDATE customers SET status = ? WHERE id = ?";
+
+        int rowsAffected = jdbcTemplate.update(sql, "DELETED", customerId);
+
+        if (rowsAffected == 0) {
+            throw new RuntimeException("Customer not found with ID: " + customerId);
+        }
+
+    }
 
     public Customer getCustomerByEmail(String email) {
 
@@ -105,6 +130,7 @@ public class CustomerService {
             return customer;
         });
     }
+
 
     public boolean isEmailExists(String email) {
 
