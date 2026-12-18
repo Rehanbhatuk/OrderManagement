@@ -13,7 +13,7 @@
 2026-11-12 13:49:56 DEBUG - Fetching payments with status: BAAKI
 2026-11-12 13:49:57 ERROR - Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.RuntimeException: No payments with this status found!] with root cause
 java.lang.RuntimeException: No payments with this status found!
-	at com.example.demo.service.PaymentService.findPaymentsByStatus(PaymentService.java:71)
+	at com.example.demo.JdbcDao.PaymentJdbcDao.findPaymentsByStatus(PaymentService.java:71)
 	at com.example.demo.controllers.PaymentController.getPaymentByStatus(PaymentController.java:55)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -2736,11 +2736,11 @@ Caused by: java.lang.IllegalStateException: Cannot convert value of type 'org.sp
 2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.controllers.OrderController
 2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.controllers.PaymentController
 2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.controllers.ProductController
-2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.service.CategoryService
-2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.service.CustomerService
-2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.service.OrderService
-2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.service.PaymentService
-2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.service.ProductService
+2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.JdbcDao.CategoryJdbcDao
+2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.JdbcDao.CustomerJdbcDao
+2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.JdbcDao.OrderJdbcDao
+2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.JdbcDao.PaymentJdbcDao
+2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: com.example.demo.JdbcDao.ProductJdbcDao
 2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration
 2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletConfiguration
 2026-11-12 13:52:53 TRACE - No @EventListener annotations found on bean class: org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationConfiguration
@@ -3564,10 +3564,10 @@ java.lang.Throwable: Runtime.exit(130)
 2026-11-12 15:26:17 DEBUG - Order prepared with 0 products
 2026-11-12 15:26:18 ERROR - Failed to insert order
 java.lang.NullPointerException: Cannot invoke "java.util.Date.getTime()" because the return value of "com.example.demo.dto.OrderDto.getOrderDate()" is null
-	at com.example.demo.service.OrderService.lambda$insertOrder$0(OrderService.java:33)
+	at com.example.demo.JdbcDao.OrderJdbcDao.lambda$insertOrder$0(OrderService.java:33)
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:668)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:997)
-	at com.example.demo.service.OrderService.insertOrder(OrderService.java:30)
+	at com.example.demo.JdbcDao.OrderJdbcDao.insertOrder(OrderService.java:30)
 	at com.example.demo.controllers.OrderController.insertOrder(OrderController.java:44)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -3614,10 +3614,10 @@ java.lang.NullPointerException: Cannot invoke "java.util.Date.getTime()" because
 	at java.base/java.lang.Thread.run(Thread.java:1474)
 2026-11-12 15:26:18 ERROR - Unexpected error occurred in OrderController
 java.lang.NullPointerException: Cannot invoke "java.util.Date.getTime()" because the return value of "com.example.demo.dto.OrderDto.getOrderDate()" is null
-	at com.example.demo.service.OrderService.lambda$insertOrder$0(OrderService.java:33)
+	at com.example.demo.JdbcDao.OrderJdbcDao.lambda$insertOrder$0(OrderService.java:33)
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:668)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:997)
-	at com.example.demo.service.OrderService.insertOrder(OrderService.java:30)
+	at com.example.demo.JdbcDao.OrderJdbcDao.insertOrder(OrderService.java:30)
 	at com.example.demo.controllers.OrderController.insertOrder(OrderController.java:44)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -4480,7 +4480,7 @@ org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallba
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:966)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1010)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1020)
-	at com.example.demo.service.CustomerService.addCustomer(CustomerService.java:22)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.addCustomer(CustomerService.java:22)
 	at com.example.demo.controllers.CustomerController.addCustomer(CustomerController.java:38)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -5884,7 +5884,7 @@ org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallba
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:966)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1010)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1020)
-	at com.example.demo.service.ProductService.addProduct(ProductService.java:22)
+	at com.example.demo.JdbcDao.ProductJdbcDao.addProduct(ProductService.java:22)
 	at com.example.demo.controllers.ProductController.addProduct(ProductController.java:32)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -7501,14 +7501,14 @@ java.sql.SQLSyntaxErrorException: Column 'phone_number' not found.
 	at com.mysql.cj.jdbc.result.ResultSetImpl.findColumn(ResultSetImpl.java:604)
 	at com.mysql.cj.jdbc.result.ResultSetImpl.getString(ResultSetImpl.java:926)
 	at com.zaxxer.hikari.pool.HikariProxyResultSet.getString(HikariProxyResultSet.java)
-	at com.example.demo.service.CustomerService.lambda$getAllActiveCustomers$0(CustomerService.java:85)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.lambda$getAllActiveCustomers$0(CustomerService.java:85)
 	at org.springframework.jdbc.core.RowMapperResultSetExtractor.extractData(RowMapperResultSetExtractor.java:110)
 	at org.springframework.jdbc.core.RowMapperResultSetExtractor.extractData(RowMapperResultSetExtractor.java:62)
 	at org.springframework.jdbc.core.JdbcTemplate$1QueryStatementCallback.doInStatement(JdbcTemplate.java:479)
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:412)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:491)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:501)
-	at com.example.demo.service.CustomerService.getAllActiveCustomers(CustomerService.java:77)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.getAllActiveCustomers(CustomerService.java:77)
 	at com.example.demo.controllers.CustomerController.getAllActiveCustomers(CustomerController.java:117)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -7568,14 +7568,14 @@ java.sql.SQLSyntaxErrorException: Column 'phone_number' not found.
 	at com.mysql.cj.jdbc.result.ResultSetImpl.findColumn(ResultSetImpl.java:604)
 	at com.mysql.cj.jdbc.result.ResultSetImpl.getString(ResultSetImpl.java:926)
 	at com.zaxxer.hikari.pool.HikariProxyResultSet.getString(HikariProxyResultSet.java)
-	at com.example.demo.service.CustomerService.lambda$getAllActiveCustomers$0(CustomerService.java:85)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.lambda$getAllActiveCustomers$0(CustomerService.java:85)
 	at org.springframework.jdbc.core.RowMapperResultSetExtractor.extractData(RowMapperResultSetExtractor.java:110)
 	at org.springframework.jdbc.core.RowMapperResultSetExtractor.extractData(RowMapperResultSetExtractor.java:62)
 	at org.springframework.jdbc.core.JdbcTemplate$1QueryStatementCallback.doInStatement(JdbcTemplate.java:479)
 	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:412)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:491)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:501)
-	at com.example.demo.service.CustomerService.getAllActiveCustomers(CustomerService.java:77)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.getAllActiveCustomers(CustomerService.java:77)
 	at com.example.demo.controllers.CustomerController.getAllActiveCustomers(CustomerController.java:117)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -7651,7 +7651,7 @@ java.sql.SQLSyntaxErrorException: Column 'phone_no' not found.
 	at com.mysql.cj.jdbc.result.ResultSetImpl.findColumn(ResultSetImpl.java:604)
 	at com.mysql.cj.jdbc.result.ResultSetImpl.getString(ResultSetImpl.java:926)
 	at com.zaxxer.hikari.pool.HikariProxyResultSet.getString(HikariProxyResultSet.java)
-	at com.example.demo.service.CustomerService.lambda$getCustomerById$0(CustomerService.java:54)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.lambda$getCustomerById$0(CustomerService.java:54)
 	at org.springframework.jdbc.core.RowMapperResultSetExtractor.extractData(RowMapperResultSetExtractor.java:110)
 	at org.springframework.jdbc.core.RowMapperResultSetExtractor.extractData(RowMapperResultSetExtractor.java:62)
 	at org.springframework.jdbc.core.JdbcTemplate.lambda$query$0(JdbcTemplate.java:739)
@@ -7659,7 +7659,7 @@ java.sql.SQLSyntaxErrorException: Column 'phone_no' not found.
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:732)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:757)
 	at org.springframework.jdbc.core.JdbcTemplate.queryForObject(JdbcTemplate.java:893)
-	at com.example.demo.service.CustomerService.getCustomerById(CustomerService.java:49)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.getCustomerById(CustomerService.java:49)
 	at com.example.demo.controllers.CustomerController.displayCustomerById(CustomerController.java:80)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -7753,7 +7753,7 @@ java.sql.SQLSyntaxErrorException: Unknown column 'phone_no' in 'field list'
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:757)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:809)
 	at org.springframework.jdbc.core.JdbcTemplate.queryForList(JdbcTemplate.java:938)
-	at com.example.demo.service.CustomerService.isPhoneNumberExists(CustomerService.java:102)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.isPhoneNumberExists(CustomerService.java:102)
 	at com.example.demo.validator.CustomerValidator.databaseValidator(CustomerValidator.java:102)
 	at com.example.demo.controllers.CustomerController.addCustomer(CustomerController.java:38)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
@@ -7818,7 +7818,7 @@ java.sql.SQLSyntaxErrorException: Unknown column 'phone_no' in 'field list'
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:757)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:809)
 	at org.springframework.jdbc.core.JdbcTemplate.queryForList(JdbcTemplate.java:938)
-	at com.example.demo.service.CustomerService.isPhoneNumberExists(CustomerService.java:102)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.isPhoneNumberExists(CustomerService.java:102)
 	at com.example.demo.validator.CustomerValidator.databaseValidator(CustomerValidator.java:102)
 	at com.example.demo.controllers.CustomerController.addCustomer(CustomerController.java:38)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
@@ -7883,7 +7883,7 @@ java.sql.SQLSyntaxErrorException: Unknown column 'phone_no' in 'field list'
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:757)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:809)
 	at org.springframework.jdbc.core.JdbcTemplate.queryForList(JdbcTemplate.java:938)
-	at com.example.demo.service.CustomerService.isPhoneNumberExists(CustomerService.java:102)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.isPhoneNumberExists(CustomerService.java:102)
 	at com.example.demo.validator.CustomerValidator.databaseValidator(CustomerValidator.java:102)
 	at com.example.demo.controllers.CustomerController.addCustomer(CustomerController.java:38)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
@@ -7950,7 +7950,7 @@ java.sql.SQLSyntaxErrorException: Unknown column 'phone_no' in 'field list'
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:757)
 	at org.springframework.jdbc.core.JdbcTemplate.query(JdbcTemplate.java:809)
 	at org.springframework.jdbc.core.JdbcTemplate.queryForList(JdbcTemplate.java:938)
-	at com.example.demo.service.CustomerService.isPhoneNumberExists(CustomerService.java:102)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.isPhoneNumberExists(CustomerService.java:102)
 	at com.example.demo.validator.CustomerValidator.databaseValidator(CustomerValidator.java:102)
 	at com.example.demo.controllers.CustomerController.addCustomer(CustomerController.java:38)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
@@ -8017,7 +8017,7 @@ com.mysql.cj.jdbc.exceptions.MysqlDataTruncation: Data truncation: Data too long
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:966)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1010)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1020)
-	at com.example.demo.service.CustomerService.addCustomer(CustomerService.java:22)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.addCustomer(CustomerService.java:22)
 	at com.example.demo.controllers.CustomerController.addCustomer(CustomerController.java:42)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
@@ -8085,7 +8085,7 @@ com.mysql.cj.jdbc.exceptions.MysqlDataTruncation: Data truncation: Data too long
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:966)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1010)
 	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1020)
-	at com.example.demo.service.CustomerService.addCustomer(CustomerService.java:22)
+	at com.example.demo.JdbcDao.CustomerJdbcDao.addCustomer(CustomerService.java:22)
 	at com.example.demo.controllers.CustomerController.addCustomer(CustomerController.java:42)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
