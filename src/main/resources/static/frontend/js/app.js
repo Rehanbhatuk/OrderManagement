@@ -6,7 +6,8 @@ const pageTitles = {
   products: "Products",
   categories: "Categories",
   orders: "Orders",
-  payments: "Payments"
+  payments: "Payments",
+  "my-orders": "My orders"
 };
 
 
@@ -19,7 +20,10 @@ function navigate(page) {
   // Check whether the requested page exists.
   // If it doesn't exist, navigate to the dashboard.
   if (!pageTitles[page]) {
-    page = "dashboard";
+    page = hasRole("ADMIN") ? "dashboard" : "my-orders";
+  }
+  if (!hasRole("ADMIN") && ["dashboard", "customers", "categories", "payments"].includes(page)) {
+    page = "my-orders";
   }
 
   // Hide all pages by removing the 'active' class.
@@ -56,6 +60,9 @@ function navigate(page) {
 
   if (page === "customers") {
     loadCustomers();
+  }
+  if (page === "my-orders") {
+    loadMyOrders();
   }
 }
 
@@ -285,6 +292,6 @@ $(function () {
   const initialPage = location.hash.replace("#", "");
 
   // Display the initial page and load its data.
-  navigate(initialPage || "dashboard");
+  navigate(initialPage || (hasRole("ADMIN") ? "dashboard" : "my-orders"));
 
 });

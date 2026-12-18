@@ -1,3 +1,59 @@
+
+// ==========================================
+// AUTHENTICATION / JWT HELPERS
+// ==========================================
+function getAuthToken() {
+  return localStorage.getItem("orderflow_token");
+}
+
+function decodeJwtPayload(token) {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(atob(part).split("").map(c =>
+      "%" + c.charCodeAt(0).toString(16).padStart(2, "0")
+    ).join("")));
+  } catch (e) {
+    return null;
+  }
+}
+
+function getCurrentUser() {
+  const token = getAuthToken();
+  if (!token) return null;
+  const payload = decodeJwtPayload(token);
+  if (!payload || (payload.exp && payload.exp * 1000 <= Date.now())) {
+    clearAuthentication();
+    return null;
+  }
+  return {
+    email: payload.sub || "User",
+    roles: Array.isArray(payload.roles) ? payload.roles : []
+  };
+}
+
+function hasRole(role) {
+  const user = getCurrentUser();
+  return !!user && user.roles.includes("ROLE_" + role);
+}
+
+function clearAuthentication() {
+  localStorage.removeItem("orderflow_token");
+  localStorage.removeItem("orderflow_user");
+}
+
+function requireAuthentication() {
+  if (!getCurrentUser()) {
+    window.location.replace("login.html");
+    return false;
+  }
+  return true;
+}
+
+function logout() {
+  clearAuthentication();
+  window.location.replace("login.html");
+}
+
 // ==========================================
 // 1. ESCAPE HTML
 // ==========================================
@@ -39,12 +95,11 @@ function apiRequest(options) {
     contentType: "application/json",   // Send JSON data to backend.
 
     // This function runs just before the AJAX request is sent.
-    beforeSend: function () {
-
-      // Add busy class to API indicator.
-      // This can show that an API request is in progress.
+    beforeSend: function (xhr) {
+      // Spring Security Resource Server expects: Authorization: Bearer <JWT>
+      const token = localStorage.getItem("orderflow_token");
+      if (token) xhr.setRequestHeader("Authorization", "Bearer " + token);
       $("#apiDot").addClass("busy");
-
     }
 
   }, options);
@@ -55,6 +110,14 @@ function apiRequest(options) {
   // API_BASE_URL = "http://localhost:8080"
   // options.url = "/add/customer"
   // Final URL = "http://localhost:8080/add/customer"
+
+  const callerBeforeSend = options.beforeSend;
+  settings.beforeSend = function (xhr, settings) {
+    const token = localStorage.getItem("orderflow_token");
+    if (token) xhr.setRequestHeader("Authorization", "Bearer " + token);
+    $("#apiDot").addClass("busy");
+    if (typeof callerBeforeSend === "function") callerBeforeSend.call(this, xhr, settings);
+  };
 
   settings.url = API_BASE_URL + options.url;
 
@@ -410,7 +473,7 @@ function checkApi() {
   $.ajax({
 
     // Send GET request to the backend.
-    url: API_BASE_URL + "/customer/get/active",
+    url: API_BASE_URL + "/product/between-price?fromPrice=0&toPrice=0",
 
     method: "GET",
 

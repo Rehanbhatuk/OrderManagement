@@ -33,3 +33,20 @@ See [API documentation and backend limitations](docs/API-DOCUMENTATION.md). In s
 - The frontend does not change backend source code.
 - The frontend shows backend validation payloads even where the current exception handler returns them with HTTP 500.
 - Product low-stock highlighting uses a visible UI threshold of 5 units; adjust this in `js/products.js` if your project defines a different rule.
+
+
+## Authentication update
+- `login.html` sends JSON `{ username, password }` to `POST /login`.
+- The returned JWT is stored in `localStorage` under `orderflow_token`.
+- Every request through `apiRequest()` includes `Authorization: Bearer <token>`.
+- The app reads the JWT `roles` claim to show Admin or Customer navigation.
+- Customer accounts see Products, Orders (create order), and My orders (`GET /order/my-orders`).
+- Admin accounts see the administration workspace.
+- Logout removes the local JWT. The backend token expires after one hour as currently configured.
+
+### Backend checks before testing
+1. The uploaded `SecurityConfig` permits `/customer/register`, but `CustomerController.register` also has `@PreAuthorize("hasAnyRole('USER','ADMIN')")`. That method-level rule still requires authentication, so it is not an unauthenticated registration route.
+2. In `OrderController`, `@PreAuthorize("hasRole('USER','ADMIN')")` is invalid SpEL usage; use `hasAnyRole('USER','ADMIN')` if both roles should be allowed.
+3. `PaymentController.getPaymentHistoryForOrder` has malformed `@PreAuthorize("hasRole(ADMIN')")`; correct it to `hasRole('ADMIN')`.
+4. Customer role navigation assumes the JWT contains `ROLE_USER`; admin navigation assumes `ROLE_ADMIN`, matching Spring's `hasRole(...)` convention.
+5. Login expects the backend response shape `{ "message": "...", "token": "..." }`. If the backend changes that response, update `login.html`.
