@@ -18,6 +18,7 @@ public class Product {
 
     private String description;
 
+    @Column(name = "unit_price")
     private double price;
 
     @Column(name = "stock_quantity")
@@ -25,6 +26,8 @@ public class Product {
 
     @Column(name = "category_id")
     private int categoryId;
+
+
 
     @Transient
     private int quantity;

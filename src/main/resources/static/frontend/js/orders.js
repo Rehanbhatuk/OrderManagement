@@ -1,3 +1,4 @@
+
 // ==========================================
 // 1. ORDER ITEMS ARRAY
 // ==========================================
@@ -18,76 +19,170 @@ let orderItems = [];
 
 function renderOrderItems() {
 
- // Check whether the orderItems array is empty.
- if (!orderItems.length) {
+    // Check whether the orderItems array is empty.
+    if (!orderItems.length) {
 
-  // Display message when no products are added.
-  $("#orderItems").html(
-      '<div class="empty-line">No products added yet.</div>'
-  );
+        // Display message when no products are added.
+        $("#orderItems").html(
+            '<div class="empty-line">No products added yet.</div>'
+        );
 
-  // Set order total to zero.
-  $("#orderTotal").text(money(0));
+        // Set order total to zero.
+        $("#orderTotal").text(money(0));
 
-  return;
- }
+        return;
+    }
 
+    // Generate HTML for every product in the orderItems array.
+    // map() loops through the array and creates an HTML element
+    // for each product.
 
- // Generate HTML for every product in the orderItems array.
- // map() loops through the array and creates an HTML element for each product.
+    $("#orderItems").html(
 
- $("#orderItems").html(
+        orderItems.map((p, i) => `
 
-     orderItems.map((p, i) => `
+<div class="order-item">
 
-            <div class="order-item">
+    <div>
 
-                <div>
+    <b>${escapeHtml(p.productName || `Product #${p.productId}`)}</b>
 
-                    <b>Product #${escapeHtml(p.productId)}</b>
+<small>
+    Qty ${p.quantity} · ${money(p.price)} each
+</small>
 
-                    <small>
-                        Qty ${p.quantity} · ${money(p.price)} each
-                    </small>
+</div>
 
-                </div>
+<!-- Display subtotal for this product -->
+<strong>
+    ${money(p.price * p.quantity)}
+</strong>
 
-                <!-- Display subtotal for this product -->
-                <strong>${money(p.price * p.quantity)}</strong>
+<!-- Button to remove this product -->
+<button type="button"
+        class="btn btn-sm btn-light remove-order-item"
+        data-index="${i}">
 
-                <!-- Button to remove this product -->
-                <button type="button"
-                        class="btn btn-sm btn-light remove-order-item"
-                        data-index="${i}">
+    <i class="bi bi-x-lg"></i>
 
-                    <i class="bi bi-x-lg"></i>
+</button>
 
-                </button>
+</div>
 
-            </div>
+`).join("")
 
-        `).join("")
-
- );
-
-
- // Calculate total order amount.
- // reduce() adds the subtotal of every product.
-
- const total = orderItems.reduce(
-     (sum, p) => sum + (p.price * p.quantity),
-     0
- );
+    );
 
 
- // Display the calculated total.
- $("#orderTotal").text(money(total));
+    // Calculate total order amount.
+    // reduce() adds the subtotal of every product.
+
+    const total = orderItems.reduce(
+        (sum, p) => sum + (p.price * p.quantity),
+        0
+    );
+
+
+    // Display the calculated total.
+    $("#orderTotal").text(money(total));
 
 }
 
 
 // ==========================================
-// 3. DOCUMENT READY
+// 3. RENDER SEARCHED ORDER ROWS
+// ==========================================
+
+// Displays orders returned by the date search API.
+// This function is separate from dashboard.js.
+
+function renderSearchedOrderRows(orders) {
+
+    // Validate API response.
+    if (!Array.isArray(orders)) {
+        orders = [];
+    }
+
+    // Display message when no orders are found.
+    if (orders.length === 0) {
+
+        return `
+<div class="empty-line">
+    No orders found for the selected date range.
+</div>
+`;
+    }
+
+    // Generate order table rows.
+    return renderTable(
+
+        [
+            "Order ID",
+            "Customer",
+            "Date",
+            "Amount",
+            "Status"
+        ],
+
+        orders.map(o => `
+
+<tr>
+
+<td class="fw-semibold">
+    #${escapeHtml(o.orderId)}
+</td>
+
+<td>
+    ${escapeHtml(o.customerId)}
+</td>
+
+<td>
+    ${dateOnly(o.orderDate)}
+</td>
+
+<td>
+    ${money(o.totalAmount)}
+</td>
+
+<td>
+                    <span class="status-pill">
+                        ${escapeHtml(o.status || "—")}
+                    </span>
+</td>
+
+</tr>
+
+`)
+
+    );
+
+}
+
+
+// ==========================================
+// 4. GET LOCAL DATE
+// ==========================================
+
+// Returns today's date in YYYY-MM-DD format.
+// Avoids the UTC conversion issue of toISOString().
+
+function getOrderLocalDate() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+}
+
+
+// ==========================================
+// 5. DOCUMENT READY
 // ==========================================
 
 // This function runs after the HTML document is ready.
@@ -96,408 +191,527 @@ function renderOrderItems() {
 $(function () {
 
 
- // ======================================
- // 4. ADD PRODUCT TO ORDER
- // ======================================
+    // ======================================
+    // 6. ADD PRODUCT TO ORDER
+    // ======================================
 
- // Runs when the user clicks the Add Product button.
+    // Runs when the user clicks the Add Product button.
 
- $("#addOrderItem").on("click", function () {
+    $("#addOrderItem").on("click", function () {
 
-  // Get product ID and quantity from input fields.
-  // Number() converts input values into numbers.
+        // Get product ID and quantity from input fields.
+        // Number() converts input values into numbers.
 
-  const id = Number($("#orderProductId").val());
-  const qty = Number($("#orderQuantity").val());
+        const id = Number($("#orderProductId").val());
 
-
-  // Validate product ID and quantity.
-  // Both values must be greater than zero.
-
-  if (id <= 0 || qty <= 0) {
-
-   return showToast(
-       "Enter a valid product ID and quantity.",
-       "warning"
-   );
-
-  }
+        const qty = Number($("#orderQuantity").val());
 
 
-  // ==================================
-  // 5. FETCH PRODUCT FROM BACKEND
-  // ==================================
+        // Validate product ID and quantity.
+        // Both values must be positive integers.
 
-  // Send GET request to Spring Boot.
-  // The product ID is passed as a Path Variable.
+        if (
+            !Number.isInteger(id) ||
+            id <= 0 ||
+            !Number.isInteger(qty) ||
+            qty <= 0
+        ) {
 
-  apiRequest({
+            return showToast(
+                "Enter a valid product ID and quantity.",
+                "warning"
+            );
 
-   url: `/product/by-productId/${id}`,
-
-   method: "GET"
-
-  })
-
-
-      // If the backend successfully returns the product:
-
-      .done(p => {
-
-       // Check whether the product exists.
-       if (!p || !p.productId) {
-
-        return showToast("Product not found.", "error");
-
-       }
+        }
 
 
-       // ==================================
-       // 6. CHECK PRODUCT STOCK
-       // ==================================
+        // ==================================
+        // 7. FETCH PRODUCT FROM BACKEND
+        // ==================================
 
-       // Check whether sufficient stock is available.
+        // Send GET request to Spring Boot.
+        // The product ID is passed as a Path Variable.
 
-       if (Number(p.stockQuantity) < qty) {
+        apiRequest({
 
-        return showToast(
-            `Only ${p.stockQuantity} units are currently in stock.`,
-            "warning"
+            url: `/product/by-productId/${encodeURIComponent(id)}`,
+
+            method: "GET"
+
+        })
+
+
+        // If the backend successfully returns the product:
+
+        .done(p => {
+
+            // Check whether the product exists.
+            if (!p || !p.productId) {
+
+                return showToast(
+                    "Product not found.",
+                    "error"
+                );
+
+            }
+
+
+            // ==================================
+            // 8. VALIDATE PRODUCT DETAILS
+            // ==================================
+
+            const productId = Number(p.productId);
+
+            const price = Number(p.price);
+
+            const stock = Number(p.stockQuantity);
+
+            // Check whether product details are valid.
+            if (
+                !Number.isInteger(productId) ||
+                !Number.isFinite(price) ||
+                price < 0 ||
+                !Number.isFinite(stock) ||
+                stock < 0
+            ) {
+
+                return showToast(
+                    "Invalid product information received from server.",
+                    "error"
+                );
+
+            }
+
+
+            // ==================================
+            // 9. CHECK EXISTING ORDER ITEM
+            // ==================================
+
+            // find() searches the orderItems array.
+            // If the product already exists, it returns that product.
+            // Otherwise, it returns undefined.
+
+            const existing = orderItems.find(
+                x => Number(x.productId) === productId
+            );
+
+
+            // Calculate the total quantity after adding this product.
+            const newQuantity = existing
+                ? existing.quantity + qty
+                : qty;
+
+
+            // ==================================
+            // 10. CHECK PRODUCT STOCK
+            // ==================================
+
+            // Check whether sufficient stock is available.
+            // This also checks previously added quantities.
+
+            if (newQuantity > stock) {
+
+                return showToast(
+                    `Only ${stock} units are currently in stock.`,
+                    "warning"
+                );
+
+            }
+
+
+            // ==================================
+            // 11. ADD OR UPDATE ORDER ITEM
+            // ==================================
+
+            if (existing) {
+
+                // If product already exists:
+                // Increase its existing quantity.
+
+                existing.quantity = newQuantity;
+
+            } else {
+
+                // If product does not exist:
+                // Add a new product object to the array.
+
+                orderItems.push({
+
+                    productId: productId,
+
+                    quantity: qty,
+
+                    price: price,
+
+                    productName: p.productName || `Product #${productId}`
+
+                });
+
+            }
+
+
+            // Refresh the order items displayed on the webpage.
+            renderOrderItems();
+
+
+            // Clear product ID input after adding the product.
+            $("#orderProductId").val("");
+
+
+            // Reset quantity input to 1.
+            $("#orderQuantity").val(1);
+
+        })
+
+
+        // If the GET request fails, handle the error.
+        .fail(xhr => handleError(xhr));
+
+    });
+
+
+    // ======================================
+    // 12. REMOVE PRODUCT FROM ORDER
+    // ======================================
+
+    // Event delegation:
+    // Listen for clicks on remove buttons inside #orderItems.
+    //
+    // This works even though remove buttons are dynamically generated.
+
+    $("#orderItems").on(
+        "click",
+        ".remove-order-item",
+        function () {
+
+            // Get the array index stored in the button's data-index attribute.
+            const index = Number($(this).data("index"));
+
+
+            // Check whether the index is valid.
+            if (
+                Number.isInteger(index) &&
+                index >= 0 &&
+                index < orderItems.length
+            ) {
+
+                // splice() removes one item from the array.
+                orderItems.splice(index, 1);
+
+            }
+
+
+            // Refresh the displayed order items and total.
+            renderOrderItems();
+
+        }
+    );
+
+
+    // ======================================
+    // 13. SUBMIT ORDER
+    // ======================================
+
+    // Runs when the user submits the order form.
+
+    $("#orderForm").on("submit", function (e) {
+
+        // Prevent the browser's default form submission.
+        e.preventDefault();
+
+
+        // Check whether at least one product is added.
+        if (!orderItems.length) {
+
+            return showToast(
+                "Add at least one product to the order.",
+                "warning"
+            );
+
+        }
+
+
+        // ==================================
+        // 14. VALIDATE CUSTOMER ID
+        // ==================================
+
+        const customerId = Number($("#orderCustomerId").val());
+
+        if (
+            !Number.isInteger(customerId) ||
+            customerId <= 0
+        ) {
+
+            return showToast(
+                "Enter a valid customer ID.",
+                "warning"
+            );
+
+        }
+
+
+        // ==================================
+        // 15. VALIDATE ORDER DATE
+        // ==================================
+
+        const orderDate = $("#orderDate").val();
+
+        if (!orderDate) {
+
+            return showToast(
+                "Please select an order date.",
+                "warning"
+            );
+
+        }
+
+
+        // ==================================
+        // 16. CALCULATE TOTAL AMOUNT
+        // ==================================
+
+        // Calculate the total price of all products.
+
+        const total = orderItems.reduce(
+            (sum, p) => sum + (p.price * p.quantity),
+            0
         );
 
-       }
+
+        // ==================================
+        // 17. CREATE ORDER DTO
+        // ==================================
+
+        // Collect all form values and order items.
+        // Create a JavaScript object matching the backend DTO structure.
+
+        const dto = {
+
+            customerId: customerId,
+
+            orderDate: orderDate,
+
+            totalAmount: total,
+
+            status: $("#orderStatus").val().trim(),
+
+            // Convert orderItems into the productsList structure
+            // expected by the Spring Boot backend.
+
+            productsList: orderItems.map(p => ({
+
+                productId: p.productId,
+
+                quantity: p.quantity,
+
+                price: p.price
+
+            }))
+
+        };
 
 
-       // ==================================
-       // 7. CHECK EXISTING ORDER ITEM
-       // ==================================
+        // ==================================
+        // 18. BUTTON LOADING STATE
+        // ==================================
 
-       // find() searches the orderItems array.
-       // If the product already exists, it returns that product.
-       // Otherwise, it returns undefined.
-
-       const existing = orderItems.find(
-           x => x.productId === p.productId
-       );
+        // Select the Submit Order button.
+        const $b = $("#submitOrder");
 
 
-       if (existing) {
+        // Disable the button and display loading spinner.
+        setButtonLoading($b, true, "Submitting…");
 
-        // If product already exists:
-        // Increase its existing quantity.
 
-        existing.quantity += qty;
+        // ==================================
+        // 19. SEND ORDER TO BACKEND
+        // ==================================
 
-       } else {
+        // Send POST request to Spring Boot.
+        // JSON.stringify() converts the JavaScript object into JSON.
 
-        // If product does not exist:
-        // Add a new product object to the array.
+        apiRequest({
 
-        orderItems.push({
+            url: "/order/add",
 
-         productId: p.productId,
+            method: "POST",
 
-         quantity: qty,
+            data: JSON.stringify(dto),
 
-         price: Number(p.price),
+            // Expect plain text response instead of JSON.
+            dataType: "text"
 
-         productName: p.productName
+        })
+
+
+        // If the order is successfully created:
+
+        .done(msg => {
+
+            // Display success message returned by backend.
+            showToast(
+                msg || "Order created successfully.",
+                "success"
+            );
+
+
+            // Clear all products from the orderItems array.
+            orderItems = [];
+
+
+            // Refresh the order items section.
+            renderOrderItems();
+
+
+            // Reset all form fields.
+            $("#orderForm")[0].reset();
+
+
+            // Set order date to today's local date.
+            $("#orderDate").val(getOrderLocalDate());
+
+
+            // Set default order status.
+            $("#orderStatus").val("PENDING");
+
+        })
+
+
+        // If the POST request fails:
+        .fail(xhr => handleError(xhr))
+
+
+        // Whether successful or failed:
+        .always(() => {
+
+            // Enable the submit button again.
+            setButtonLoading($b, false);
 
         });
 
-       }
+    });
 
 
-       // Refresh the order items displayed on the webpage.
-       renderOrderItems();
+    // ======================================
+    // 20. SEARCH ORDERS BY DATE RANGE
+    // ======================================
 
+    // Runs when the user submits the order date search form.
 
-       // Clear product ID input after adding the product.
-       $("#orderProductId").val("");
+    $("#orderDateSearch").on("submit", function (e) {
 
+        // Prevent normal form submission.
+        e.preventDefault();
 
-       // Reset quantity input to 1.
-       $("#orderQuantity").val(1);
 
-      })
+        // Get From Date and To Date from input fields.
+        const from = $("#orderFrom").val();
 
+        const to = $("#orderTo").val();
 
-      // If the GET request fails, handle the error.
-      .fail(xhr => handleError(xhr));
 
- });
+        // Validate whether both dates are selected.
+        if (!from || !to) {
 
+            return showToast(
+                "Please select both dates.",
+                "warning"
+            );
 
+        }
 
- // ======================================
- // 8. REMOVE PRODUCT FROM ORDER
- // ======================================
 
- // Event delegation:
- // Listen for clicks on remove buttons inside #orderItems.
- //
- // This works even though remove buttons are dynamically generated.
+        // Validate date range.
+        // YYYY-MM-DD strings can be compared lexicographically.
 
- $("#orderItems").on(
-     "click",
-     ".remove-order-item",
-     function () {
+        if (from > to) {
 
-      // Get the array index stored in the button's data-index attribute.
-      const index = Number($(this).data("index"));
+            return showToast(
+                "From date must not be after to date.",
+                "warning"
+            );
 
+        }
 
-      // splice() removes one item from the array at the given index.
-      orderItems.splice(index, 1);
 
+        // ==================================
+        // 21. SHOW LOADING MESSAGE
+        // ==================================
 
-      // Refresh the displayed order items and total.
-      renderOrderItems();
+        // Display loading spinner while fetching orders.
 
-     }
- );
+        $("#ordersResults").html(`
 
+<div class="loading-state">
 
+    <span class="spinner-border spinner-border-sm"></span>
 
- // ======================================
- // 9. SUBMIT ORDER
- // ======================================
+Loading…
 
- // Runs when the user submits the order form.
+</div>
 
- $("#orderForm").on("submit", function (e) {
+`);
 
-  // Prevent the browser's default form submission.
-  e.preventDefault();
 
+        // ==================================
+        // 22. FETCH ORDERS FROM BACKEND
+        // ==================================
 
-  // Check whether at least one product is added.
-  if (!orderItems.length) {
+        // Send GET request.
+        // Both dates are passed as Path Variables.
 
-   return showToast(
-       "Add at least one product to the order.",
-       "warning"
-   );
+        apiRequest({
 
-  }
+            url: `/order/get-order-between-dates/${encodeURIComponent(from)}/${encodeURIComponent(to)}`,
 
+method: "GET"
 
-  // ==================================
-  // 10. CALCULATE TOTAL AMOUNT
-  // ==================================
+})
 
-  // Calculate the total price of all products.
 
-  const total = orderItems.reduce(
-      (s, p) => s + (p.price * p.quantity),
-      0
-  );
+// If backend successfully returns orders:
 
+.done(data => {
 
-  // ==================================
-  // 11. CREATE ORDER DTO
-  // ==================================
+    // Check whether the backend returned an array.
+    const orders = Array.isArray(data) ? data : [];
 
-  // Collect all form values and order items.
-  // Create a JavaScript object matching the backend DTO structure.
 
-  const dto = {
+    // Pass the returned data to renderSearchedOrderRows().
+    $("#ordersResults").html(
+        renderSearchedOrderRows(orders)
+    );
 
-   customerId: Number($("#orderCustomerId").val()),
+})
 
-   orderDate: $("#orderDate").val(),
 
-   totalAmount: total,
+    // If the request fails:
+    // Display the error inside the orders results section.
 
-   status: $("#orderStatus").val().trim(),
+    .fail(xhr => {
 
-   // Convert orderItems into the productsList structure
-   // expected by the Spring Boot backend.
+        handleError(xhr, "#ordersResults");
 
-   productsList: orderItems.map(p => ({
+    });
 
-    productId: p.productId,
+});
 
-    quantity: p.quantity,
 
-    price: p.price
+// ======================================
+// 23. INITIALIZE ORDER FORM
+// ======================================
 
-   }))
+// Set today's date when the page loads.
+$("#orderDate").val(getOrderLocalDate());
 
-  };
 
+// Set default order status.
+if (!$("#orderStatus").val()) {
+    $("#orderStatus").val("PENDING");
+}
 
-  // ==================================
-  // 12. BUTTON LOADING STATE
-  // ==================================
 
-  // Select the Submit Order button.
-  const $b = $("#submitOrder");
-
-
-  // Disable the button and display loading spinner.
-  setButtonLoading($b, true, "Submitting…");
-
-
-
-  // ==================================
-  // 13. SEND ORDER TO BACKEND
-  // ==================================
-
-  // Send POST request to Spring Boot.
-  // JSON.stringify() converts the JavaScript object into JSON.
-
-  apiRequest({
-
-   url: "/order/add",
-
-   method: "POST",
-
-   data: JSON.stringify(dto),
-
-   // Expect plain text response instead of JSON.
-   dataType: "text"
-
-  })
-
-
-      // If the order is successfully created:
-
-      .done(msg => {
-
-       // Display success message returned by backend.
-       showToast(msg || "Order created successfully.");
-
-
-       // Clear all products from the orderItems array.
-       orderItems = [];
-
-
-       // Refresh the order items section.
-       renderOrderItems();
-
-
-       // Reset all form fields.
-       this.reset();
-
-
-       // Set order date to today's date.
-       $("#orderDate").val(
-           new Date().toISOString().slice(0, 10)
-       );
-
-
-       // Set default order status.
-       $("#orderStatus").val("PENDING");
-
-      })
-
-
-      // If the POST request fails:
-      .fail(xhr => handleError(xhr))
-
-
-      // Whether successful or failed:
-      .always(() => {
-
-       // Enable the submit button again.
-       setButtonLoading($b, false);
-
-      });
-
- });
-
-
-
- // ======================================
- // 14. SEARCH ORDERS BY DATE RANGE
- // ======================================
-
- // Runs when the user submits the order date search form.
-
- $("#orderDateSearch").on("submit", function (e) {
-
-  // Prevent normal form submission.
-  e.preventDefault();
-
-
-  // Get From Date and To Date from input fields.
-  const from = $("#orderFrom").val();
-
-  const to = $("#orderTo").val();
-
-
-  // Validate date range.
-  // YYYY-MM-DD strings can be compared lexicographically.
-
-  if (from > to) {
-
-   return showToast(
-       "From date must not be after to date.",
-       "warning"
-   );
-
-  }
-
-
-  // ==================================
-  // 15. SHOW LOADING MESSAGE
-  // ==================================
-
-  // Display loading spinner while fetching orders.
-
-  $("#ordersResults").html(`
-            <div class="loading-state">
-
-                <span class="spinner-border spinner-border-sm"></span>
-
-                Loading…
-
-            </div>
-        `);
-
-
-
-  // ==================================
-  // 16. FETCH ORDERS FROM BACKEND
-  // ==================================
-
-  // Send GET request.
-  // Both dates are passed as Path Variables.
-
-  apiRequest({
-
-   url: `/order/get-order-between-dates/${from}/${to}`,
-
-   method: "GET"
-
-  })
-
-
-      // If backend successfully returns orders:
-
-      .done(data => {
-
-       // Pass the returned data to renderOrderRows().
-       // This function generates HTML rows for the orders.
-
-       $("#ordersResults").html(
-           renderOrderRows(data || [])
-       );
-
-      })
-
-
-      // If the request fails:
-      // Display the error inside the orders results section.
-
-      .fail(xhr => {
-
-       handleError(xhr, "#ordersResults");
-
-      });
-
- });
-
+// Render the initially empty order items section.
+renderOrderItems();
 
 });

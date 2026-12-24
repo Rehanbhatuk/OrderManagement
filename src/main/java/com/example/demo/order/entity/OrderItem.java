@@ -22,7 +22,7 @@ public class OrderItem {
     @Column(name = "quantity")
     private int quantity;
 
-    @Column(name = "price")
+    @Column(name = "unit_price")
     private int price;
 
     @Column(name = "unit_price")

@@ -1,3 +1,14 @@
-// The frontend is served by the same Spring Boot application as the APIs.
-// Using the current origin works on localhost and on AWS without changing this file.
-const API_BASE_URL = "http://13.203.97.104:8080";
+
+// ==========================================
+// API CONFIGURATION
+// ==========================================
+
+// The frontend and backend are hosted on the same Spring Boot server.
+// Automatically detects the current URL.
+//
+// AWS:      http://13.203.97.104:8080
+// Local:    http://localhost:8080
+//
+// No need to manually change the IP address.
+
+const API_BASE_URL = window.location.origin;

@@ -1,11 +1,16 @@
+// =====================================================
+// 1. PRODUCT CARD GENERATOR
+// =====================================================
 
-// Creates and returns an HTML card for a product
+// Creates and returns an HTML card for a product.
+
 function productCard(p) {
 
-    // Check whether the product has low stock (5 or fewer items)
+    // Check whether the product has low stock (5 or fewer items).
     const low = Number(p.stockQuantity) <= 5;
 
     return `
+
 <div class="product-result">
 
     <div class="product-result-main">
@@ -15,131 +20,248 @@ function productCard(p) {
 </div>
 
 <div>
- <b>${escapeHtml(p.productName || "Product")}</b>
 
- <small>
-  ID #${escapeHtml(p.productId)}
-  · Category #${escapeHtml(p.categoryId)}
- </small>
+    <b>${escapeHtml(p.productName || "Product")}</b>
 
- <small>
-  ${escapeHtml(p.description || "No description")}
- </small>
+    <small>
+        ID #${escapeHtml(p.productId)}
+        · Category #${escapeHtml(p.categoryId)}
+    </small>
+
+    <small>
+        ${escapeHtml(p.description || "No description")}
+    </small>
+
 </div>
 
 </div>
 
 <div class="product-result-meta">
 
- <b>${money(p.price)}</b>
+    <b>${money(p.price)}</b>
 
- <span class="stock-pill ${low ? "low-stock" : ""}">
+    <span class="stock-pill ${low ? "low-stock" : ""}">
                     ${escapeHtml(p.stockQuantity)} in stock
                 </span>
 
 </div>
 
 </div>
+
 `;
 }
 
 
-// Execute when the DOM is fully loaded
+// =====================================================
+// 2. DOCUMENT READY
+// =====================================================
+
+// Execute when the DOM is fully loaded.
+
 $(function () {
 
+
     // -----------------------------------------
-    // 1. PRODUCT SEARCH
+    // 3. PRODUCT SEARCH
     // -----------------------------------------
 
     $("#productSearch").on("submit", function (e) {
 
-        // Prevent the default form submission
+        // Prevent the default form submission.
         e.preventDefault();
 
-        // Get search type and input value
+
+        // Get search type and input value.
         const type = $("#productSearchType").val();
+
         const v = $("#productSearchValue").val().trim();
 
+
+        // Variable to store API URL.
         let url;
 
-        // Search product by ID
-        if (type === "id")
-            url = `/product/by-productId/${encodeURIComponent(v)}`;
 
-        // Search product by name
-        if (type === "name")
-            url = `/product/by-name/${encodeURIComponent(v)}`;
+        // -------------------------------------
+        // A. VALIDATE SEARCH INPUT
+        // -------------------------------------
 
-        // Search products by category ID
-        if (type === "category")
-            url = `/product/by-category/${encodeURIComponent(v)}`;
+        if (!v) {
 
-        // Search products within a price range
-        if (type === "price") {
+            return showToast("Please enter a search value.", "warning");
 
-            const to = $("#productToValue").val();
-
-            // Validate price range
-            if (!to || Number(v) > Number(to))
-                return showToast("Enter a valid price range.", "warning");
-
-            url = `/product/between-price?fromPrice=${encodeURIComponent(v)}&toPrice=${encodeURIComponent(to)}`;
         }
 
-        // Display loading animation
+
+        // -------------------------------------
+        // B. SEARCH PRODUCT BY ID
+        // -------------------------------------
+
+        if (type === "id") {
+
+            const id = Number(v);
+
+            if (!Number.isInteger(id) || id <= 0) {
+
+                return showToast("Enter a valid product ID.", "warning");
+
+            }
+
+            url = `/product/by-productId/${encodeURIComponent(id)}`;
+
+        }
+
+
+            // -------------------------------------
+            // C. SEARCH PRODUCT BY NAME
+        // -------------------------------------
+
+        else if (type === "name") {
+
+            url = `/product/by-name/${encodeURIComponent(v)}`;
+
+        }
+
+
+            // -------------------------------------
+            // D. SEARCH PRODUCTS BY CATEGORY ID
+        // -------------------------------------
+
+        else if (type === "category") {
+
+            const categoryId = Number(v);
+
+            if (!Number.isInteger(categoryId) || categoryId <= 0) {
+
+                return showToast("Enter a valid category ID.", "warning");
+
+            }
+
+            url = `/product/by-category/${encodeURIComponent(categoryId)}`;
+
+        }
+
+
+            // -------------------------------------
+            // E. SEARCH PRODUCTS BY PRICE RANGE
+        // -------------------------------------
+
+        else if (type === "price") {
+
+            const from = Number(v);
+
+            const to = Number($("#productToValue").val());
+
+
+            // Validate price range.
+            if (!Number.isFinite(from) || !Number.isFinite(to) || from < 0 || to < 0 || from > to) {
+
+                return showToast("Enter a valid price range.", "warning");
+
+            }
+
+            url = `/product/between-price?fromPrice=${encodeURIComponent(from)}&toPrice=${encodeURIComponent(to)}`;
+
+        }
+
+
+            // -------------------------------------
+            // F. INVALID SEARCH TYPE
+        // -------------------------------------
+
+        else {
+
+            return showToast("Invalid product search type.", "warning");
+
+        }
+
+
+        // -----------------------------------------
+        // 4. DISPLAY LOADING ANIMATION
+        // -----------------------------------------
+
         $("#productsResults").html(`
+
 <div class="loading-state">
+
     <span class="spinner-border spinner-border-sm"></span>
+
 Loading products…
+
 </div>
+
 `);
 
-        // Send GET request to backend
+
+        // -----------------------------------------
+        // 5. SEND GET REQUEST TO BACKEND
+        // -----------------------------------------
+
         apiRequest({
+
             url: url,
+
             method: "GET"
+
         })
 
-        // Handle successful response
-        .done(data => {
 
-            // Convert response into an array
-            const products = Array.isArray(data)
-                ? data
-                : (data ? [data] : []);
+            // -----------------------------------------
+            // 6. HANDLE SUCCESSFUL RESPONSE
+            // -----------------------------------------
 
-            // Display product cards or empty message
-            $("#productsResults").html(
+            .done(data => {
 
-                products.length
+                // Convert response into an array.
+                const products = Array.isArray(data) ? data : (data ? [data] : []);
+
+
+                // Display product cards or empty message.
+                $("#productsResults").html(products.length
+
                     ? products.map(productCard).join("")
 
                     : `
+
 <div class="empty-state compact">
+
     <i class="bi bi-search"></i>
+
 <b>No products found</b>
+
 </div>
-`
-            );
 
-        })
+`);
 
-        // Handle API errors
-        .fail(xhr => handleError(xhr, "#productsResults"));
+            })
+
+
+            // -----------------------------------------
+            // 7. HANDLE API ERRORS
+            // -----------------------------------------
+
+            .fail(xhr => {
+
+                handleError(xhr, "#productsResults");
+
+            });
 
     });
 
 
     // -----------------------------------------
-    // 2. ADD NEW PRODUCT
+    // 8. ADD NEW PRODUCT
     // -----------------------------------------
 
     $("#productForm").on("submit", function (e) {
 
-        // Prevent page reload
+        // Prevent page reload.
         e.preventDefault();
 
-        // Collect product details from form
+
+        // -------------------------------------
+        // A. COLLECT PRODUCT DETAILS
+        // -------------------------------------
+
         const p = {
 
             productName: $("#productName").val().trim(),
@@ -151,66 +273,177 @@ Loading products…
             price: Number($("#productPrice").val()),
 
             stockQuantity: Number($("#productStock").val())
+
         };
 
-        // Get submit button
+
+        // -------------------------------------
+        // B. VALIDATE PRODUCT DETAILS
+        // -------------------------------------
+
+        if (!p.productName) {
+
+            return showToast("Product name is required.", "warning");
+
+        }
+
+        if (!Number.isInteger(p.categoryId) || p.categoryId <= 0) {
+
+            return showToast("Enter a valid category ID.", "warning");
+
+        }
+
+        if (!Number.isFinite(p.price) || p.price < 0) {
+
+            return showToast("Enter a valid product price.", "warning");
+
+        }
+
+        if (!Number.isInteger(p.stockQuantity) || p.stockQuantity < 0) {
+
+            return showToast("Enter a valid stock quantity.", "warning");
+
+        }
+
+
+        // -------------------------------------
+        // C. GET SUBMIT BUTTON
+        // -------------------------------------
+
         const $b = $(this).find("button[type=submit]");
 
-        // Show loading state on button
+
+        // Show loading state on button.
         setButtonLoading($b, true, "Creating…");
 
-        // Send POST request to add product
+
+        // -------------------------------------
+        // D. SEND POST REQUEST
+        // -------------------------------------
+
         apiRequest({
+
             url: "/product/add",
+
             method: "POST",
+
             data: JSON.stringify(p),
+
             dataType: "text"
-        })
-
-        // Handle successful product creation
-        .done(() => {
-
-            // Close product modal
-            bootstrap.Modal
-                .getInstance(document.getElementById("productModal"))
-                ?.hide();
-
-            // Reset form fields
-            this.reset();
-
-            // Show success notification
-            showToast("Product added successfully.");
 
         })
 
-        // Handle errors
-        .fail(xhr => handleError(xhr, "#productFormErrors"))
 
-        // Remove button loading state
-        .always(() => setButtonLoading($b, false));
+            // -------------------------------------
+            // E. HANDLE SUCCESSFUL CREATION
+            // -------------------------------------
+
+            .done(() => {
+
+                // Close product modal.
+                const modalElement = document.getElementById("productModal");
+
+                const modalInstance = modalElement ? bootstrap.Modal.getInstance(modalElement) : null;
+
+                modalInstance?.hide();
+
+
+                // Reset form fields.
+                $("#productForm")[0].reset();
+
+
+                // Clear previous errors.
+                $("#productFormErrors").empty();
+
+
+                // Show success notification.
+                showToast("Product added successfully.", "success");
+
+
+                // Refresh existing product results if a search is available.
+                $("#productSearch").trigger("submit");
+
+            })
+
+
+            // -------------------------------------
+            // F. HANDLE ERRORS
+            // -------------------------------------
+
+            .fail(xhr => {
+
+                handleError(xhr, "#productFormErrors");
+
+            })
+
+
+            // -------------------------------------
+            // G. RESET BUTTON LOADING STATE
+            // -------------------------------------
+
+            .always(() => {
+
+                setButtonLoading($b, false);
+
+            });
 
     });
 
 
     // -----------------------------------------
-    // 3. UPDATE PRODUCT STOCK
+    // 9. UPDATE PRODUCT STOCK
     // -----------------------------------------
 
     $("#stockForm").on("submit", function (e) {
 
-        // Prevent default form submission
+        // Prevent default form submission.
         e.preventDefault();
 
-        // Get submit button
+
+        // -------------------------------------
+        // A. GET FORM VALUES
+        // -------------------------------------
+
+        const productId = Number($("#stockProductId").val());
+
+        const newStock = Number($("#newStock").val());
+
+
+        // -------------------------------------
+        // B. VALIDATE STOCK DETAILS
+        // -------------------------------------
+
+        if (!Number.isInteger(productId) || productId <= 0) {
+
+            return showToast("Enter a valid product ID.", "warning");
+
+        }
+
+        if (!Number.isInteger(newStock) || newStock < 0) {
+
+            return showToast("Enter a valid stock quantity.", "warning");
+
+        }
+
+
+        // -------------------------------------
+        // C. GET SUBMIT BUTTON
+        // -------------------------------------
+
         const $b = $(this).find("button[type=submit]");
 
-        // Show loading state
+
+        // Show loading state.
         setButtonLoading($b, true, "Updating…");
 
-        // Send POST request to update stock
+
+        // -------------------------------------
+        // D. SEND POST REQUEST
+        // -------------------------------------
+
         apiRequest({
 
-            url: `/product/update/stock?productId=${encodeURIComponent($("#stockProductId").val())}&newStock=${encodeURIComponent($("#newStock").val())}`,
+            url: `/product/update/stock?productId=${encodeURIComponent(productId)}&newStock=${encodeURIComponent(newStock)}`,
 
             method: "POST",
 
@@ -220,14 +453,46 @@ Loading products…
 
         })
 
-        // Handle successful stock update
-        .done(() => showToast("Stock quantity updated."))
 
-        // Handle API errors
-        .fail(xhr => handleError(xhr))
+            // -------------------------------------
+            // E. HANDLE SUCCESSFUL STOCK UPDATE
+            // -------------------------------------
 
-        // Reset button loading state
-        .always(() => setButtonLoading($b, false));
+            .done(() => {
+
+                showToast("Stock quantity updated successfully.", "success");
+
+
+                // Reset stock form.
+                $("#stockForm")[0].reset();
+
+
+                // Refresh product results if a search is available.
+                $("#productSearch").trigger("submit");
+
+            })
+
+
+            // -------------------------------------
+            // F. HANDLE API ERRORS
+            // -------------------------------------
+
+            .fail(xhr => {
+
+                handleError(xhr);
+
+            })
+
+
+            // -------------------------------------
+            // G. RESET BUTTON LOADING STATE
+            // -------------------------------------
+
+            .always(() => {
+
+                setButtonLoading($b, false);
+
+            });
 
     });
 

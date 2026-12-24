@@ -1,3 +1,4 @@
+
 // =====================================================
 // 1. LOAD DASHBOARD CUSTOMER METRIC
 // =====================================================
@@ -10,25 +11,25 @@ function loadDashboard() {
         method: "GET"
     })
 
-        // Execute when the API request is successful.
-        .done(data => {
+    // Execute when the API request is successful.
+    .done(data => {
 
-            // Check whether the API response is an array.
-            // If yes, display the total number of customers.
-            // Otherwise, display a dash (—).
-            $("#metricCustomers").text(
-                Array.isArray(data) ? data.length : "—"
-            );
+        // Check whether the API response is an array.
+        // If yes, display the total number of customers.
+        // Otherwise, display a dash (—).
+        $("#metricCustomers").text(
+            Array.isArray(data) ? data.length : "—"
+        );
 
-        })
+    })
 
-        // Execute when the API request fails.
-        .fail(() => {
+    // Execute when the API request fails.
+    .fail(() => {
 
-            // Display a dash if something goes wrong.
-            $("#metricCustomers").text("—");
+        // Display a dash if something goes wrong.
+        $("#metricCustomers").text("—");
 
-        });
+    });
 
 }
 
@@ -38,6 +39,22 @@ function loadDashboard() {
 // =====================================================
 
 function renderOrderRows(orders) {
+
+    // Check whether orders is a valid array.
+    if (!Array.isArray(orders)) {
+        orders = [];
+    }
+
+    // If no orders are available, display a message.
+    if (orders.length === 0) {
+        return `
+<tr>
+<td colspan="5" class="text-center text-muted py-4">
+    No orders found.
+</td>
+</tr>
+`;
+    }
 
     // Convert the orders array into HTML table rows.
     //
@@ -59,38 +76,38 @@ function renderOrderRows(orders) {
         // Generate table rows from the orders array.
         orders.map(o => `
 
-            <tr>
+<tr>
 
-                <!-- Display Order ID -->
-                <td class="fw-semibold">
-                    #${escapeHtml(o.orderId)}
-                </td>
+<!-- Display Order ID -->
+<td class="fw-semibold">
+    #${escapeHtml(o.orderId)}
+</td>
 
-                <!-- Display Customer ID -->
-                <td>
-                    ${escapeHtml(o.customerId)}
-                </td>
+<!-- Display Customer ID -->
+<td>
+    ${escapeHtml(o.customerId)}
+</td>
 
-                <!-- Display Order Date -->
-                <td>
-                    ${dateOnly(o.orderDate)}
-                </td>
+<!-- Display Order Date -->
+<td>
+    ${dateOnly(o.orderDate)}
+</td>
 
-                <!-- Display Total Order Amount -->
-                <td>
-                    ${money(o.totalAmount)}
-                </td>
+<!-- Display Total Order Amount -->
+<td>
+    ${money(o.totalAmount)}
+</td>
 
-                <!-- Display Order Status -->
-                <td>
+<!-- Display Order Status -->
+<td>
                     <span class="status-pill">
                         ${escapeHtml(o.status || "—")}
                     </span>
-                </td>
+</td>
 
-            </tr>
+</tr>
 
-        `)
+`)
 
     );
 
@@ -103,7 +120,6 @@ function renderOrderRows(orders) {
 
 // Execute when the HTML document is ready.
 $(function () {
-
 
     // -------------------------------------------------
     // A. ATTACH SUBMIT EVENT TO ORDER SEARCH FORM
@@ -130,6 +146,17 @@ $(function () {
         // C. VALIDATE DATE RANGE
         // -------------------------------------------------
 
+        // Check whether both dates are entered.
+        if (!from || !to) {
+
+            showToast(
+                "Please select both dates.",
+                "warning"
+            );
+
+            return;
+        }
+
         // Compare dates in YYYY-MM-DD format.
         // If the starting date is greater than the ending date,
         // show a warning and stop further execution.
@@ -151,16 +178,16 @@ $(function () {
 
         // Display a spinner while waiting for the API response.
         $("#recentOrders").html(`
-            
-            <div class="loading-state">
 
-                <span class="spinner-border spinner-border-sm"></span>
+<div class="loading-state">
 
-                Loading orders…
+    <span class="spinner-border spinner-border-sm"></span>
 
-            </div>
+Loading orders…
 
-        `);
+</div>
+
+`);
 
 
         // -------------------------------------------------
@@ -176,49 +203,45 @@ $(function () {
 
             url: `/order/get-order-between-dates/${encodeURIComponent(from)}/${encodeURIComponent(to)}`,
 
-            method: "GET"
+method: "GET"
 
-        })
-
-
-            // -------------------------------------------------
-            // F. HANDLE SUCCESS RESPONSE
-            // -------------------------------------------------
-
-            .done(data => {
-
-                // API successfully returned the orders.
-                //
-                // data contains the response from Spring Boot.
-                //
-                // data || [] ensures that an empty array is used
-                // if the response is null or undefined.
-
-                // Pass the orders to renderOrderRows indirectly
-                // through the HTML generated by renderOrderRows.
-                $("#recentOrders").html(
-                    renderOrderRows(data || [])
-                );
-
-            })
+})
 
 
-            // -------------------------------------------------
-            // G. HANDLE FAILURE RESPONSE
-            // -------------------------------------------------
+// -------------------------------------------------
+// F. HANDLE SUCCESS RESPONSE
+// -------------------------------------------------
 
-            .fail(xhr => {
+.done(data => {
 
-                // Handle API errors.
-                // xhr contains the HTTP response information.
-                //
-                // handleError() displays an appropriate error
-                // message inside the recentOrders section.
+    // Check whether the backend returned an array.
+    // If not, use an empty array.
+    const orders = Array.isArray(data) ? data : [];
 
-                handleError(xhr, "#recentOrders");
+    // Pass the orders to renderOrderRows().
+    $("#recentOrders").html(
+        renderOrderRows(orders)
+    );
 
-            });
+})
+
+
+    // -------------------------------------------------
+    // G. HANDLE FAILURE RESPONSE
+    // -------------------------------------------------
+
+    .fail(xhr => {
+
+        // Handle API errors.
+        // xhr contains the HTTP response information.
+        //
+        // handleError() displays an appropriate error
+        // message inside the recentOrders section.
+
+        handleError(xhr, "#recentOrders");
 
     });
+
+});
 
 });

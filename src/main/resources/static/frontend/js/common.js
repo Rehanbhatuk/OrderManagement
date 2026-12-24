@@ -2,76 +2,121 @@
 // ==========================================
 // AUTHENTICATION / JWT HELPERS
 // ==========================================
+
+// Get JWT token from localStorage
 function getAuthToken() {
-  return localStorage.getItem("orderflow_token");
+    return localStorage.getItem("orderflow_token");
 }
 
+
+// Decode JWT payload
 function decodeJwtPayload(token) {
-  try {
-    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(decodeURIComponent(atob(part).split("").map(c =>
-      "%" + c.charCodeAt(0).toString(16).padStart(2, "0")
-    ).join("")));
-  } catch (e) {
-    return null;
-  }
+    try {
+        const part = token.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        const base64 = part.padEnd(
+            part.length + (4 - part.length % 4) % 4,
+            "="
+        );
+
+        return JSON.parse(
+            decodeURIComponent(
+                atob(base64).split("").map(c =>
+                    "%" + c.charCodeAt(0).toString(16).padStart(2, "0")
+                ).join("")
+            )
+        );
+
+    } catch (e) {
+        console.error("Invalid JWT token:", e);
+        return null;
+    }
 }
 
+
+// Get currently logged-in user
 function getCurrentUser() {
-  const token = getAuthToken();
-  if (!token) return null;
-  const payload = decodeJwtPayload(token);
-  if (!payload || (payload.exp && payload.exp * 1000 <= Date.now())) {
-    clearAuthentication();
-    return null;
-  }
-  return {
-    email: payload.sub || "User",
-    roles: Array.isArray(payload.roles) ? payload.roles : []
-  };
+
+    const token = getAuthToken();
+
+    if (!token) return null;
+
+    const payload = decodeJwtPayload(token);
+
+    if (!payload || (payload.exp && payload.exp * 1000 <= Date.now())) {
+        clearAuthentication();
+        return null;
+    }
+
+    return {
+        email: payload.sub || "User",
+        roles: Array.isArray(payload.roles) ? payload.roles : []
+    };
 }
 
+
+// Check whether logged-in user has a specific role
 function hasRole(role) {
-  const user = getCurrentUser();
-  return !!user && user.roles.includes("ROLE_" + role);
+
+    const user = getCurrentUser();
+
+    if (!user) return false;
+
+    return user.roles.includes("ROLE_" + role);
 }
 
+
+// Clear authentication details
 function clearAuthentication() {
-  localStorage.removeItem("orderflow_token");
-  localStorage.removeItem("orderflow_user");
+
+    localStorage.removeItem("orderflow_token");
+    localStorage.removeItem("orderflow_user");
+
 }
 
+
+// Require authentication before accessing protected pages
 function requireAuthentication() {
-  if (!getCurrentUser()) {
-    window.location.replace("login.html");
-    return false;
-  }
-  return true;
+
+    if (!getCurrentUser()) {
+
+        window.location.replace("login.html");
+
+        return false;
+    }
+
+    return true;
 }
 
+
+// Logout user
 function logout() {
-  clearAuthentication();
-  window.location.replace("login.html");
+
+    clearAuthentication();
+
+    window.location.replace("login.html");
+
 }
+
 
 // ==========================================
 // 1. ESCAPE HTML
 // ==========================================
 
-// Prevents HTML/JavaScript injection when displaying dynamic data.
-// Converts special HTML characters into safe HTML entities.
-
+// Prevent HTML/JavaScript injection
 function escapeHtml(value) {
 
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
 
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
 
-  }[c]));
+    }[c]));
 
 }
 
@@ -80,57 +125,75 @@ function escapeHtml(value) {
 // 2. COMMON API REQUEST FUNCTION
 // ==========================================
 
-// A common function for making AJAX requests to the Spring Boot backend.
-// Instead of writing $.ajax() repeatedly, we can call apiRequest().
-
+// Common AJAX function for Spring Boot API requests
 function apiRequest(options) {
 
-  // Set default AJAX settings.
-  // $.extend() combines default settings with the options provided by the caller.
-  // If the caller provides the same property, their value overrides the default.
+    const settings = $.extend({
 
-  const settings = $.extend({
+        dataType: "json",
 
-    dataType: "json",                  // Expect JSON response from backend.
-    contentType: "application/json",   // Send JSON data to backend.
+        contentType: "application/json",
 
-    // This function runs just before the AJAX request is sent.
-    beforeSend: function (xhr) {
-      // Spring Security Resource Server expects: Authorization: Bearer <JWT>
-      const token = localStorage.getItem("orderflow_token");
-      if (token) xhr.setRequestHeader("Authorization", "Bearer " + token);
-      $("#apiDot").addClass("busy");
-    }
+        beforeSend: null
 
-  }, options);
+    }, options);
 
 
-  // Add the backend base URL before the endpoint.
-  // Example:
-  // API_BASE_URL = "http://localhost:8080"
-  // options.url = "/add/customer"
-  // Final URL = "http://localhost:8080/add/customer"
-
-  const callerBeforeSend = options.beforeSend;
-  settings.beforeSend = function (xhr, settings) {
-    const token = localStorage.getItem("orderflow_token");
-    if (token) xhr.setRequestHeader("Authorization", "Bearer " + token);
-    $("#apiDot").addClass("busy");
-    if (typeof callerBeforeSend === "function") callerBeforeSend.call(this, xhr, settings);
-  };
-
-  settings.url = API_BASE_URL + options.url;
+    // Preserve caller's beforeSend function
+    const callerBeforeSend = settings.beforeSend;
 
 
-  // Send the AJAX request and return its result.
-  // always() executes whether the request succeeds or fails.
+    // Attach JWT before sending the request
+    settings.beforeSend = function (xhr, ajaxSettings) {
 
-  return $.ajax(settings).always(() => {
+        const token = getAuthToken();
 
-    // Remove busy class after the request completes.
-    $("#apiDot").removeClass("busy");
+        if (token) {
+            xhr.setRequestHeader(
+                "Authorization",
+                "Bearer " + token
+            );
+        }
 
-  });
+        $("#apiDot").addClass("busy");
+
+        if (typeof callerBeforeSend === "function") {
+            callerBeforeSend.call(this, xhr, ajaxSettings);
+        }
+
+    };
+
+
+    // Add API base URL
+    settings.url = API_BASE_URL + options.url;
+
+
+    // Send AJAX request
+    return $.ajax(settings)
+
+        .fail(xhr => {
+
+            // Handle unauthorized requests
+            if (xhr.status === 401) {
+
+                clearAuthentication();
+
+                // Redirect only if the user is not already on login page
+                if (!window.location.pathname.endsWith("/login.html")) {
+
+                    window.location.replace("login.html");
+
+                }
+
+            }
+
+        })
+
+        .always(() => {
+
+            $("#apiDot").removeClass("busy");
+
+        });
 
 }
 
@@ -139,75 +202,63 @@ function apiRequest(options) {
 // 3. SHOW TOAST MESSAGE
 // ==========================================
 
-// Displays a small notification on the screen.
-// Example: Customer added successfully!
-// type can be success, error, warning or info.
-
 function showToast(message, type = "success") {
 
-  // Generate a unique ID for every toast.
-  // Date.now() returns the current timestamp.
-  const id = "toast" + Date.now();
+    const id = "toast" + Date.now() + Math.random().toString(36).slice(2);
 
 
-  // Select an icon based on the message type.
-  const icon = type === "success"
-      ? "check-circle"
-      : type === "warning"
-          ? "exclamation-triangle"
-          : "x-circle";
+    const icon = type === "success"
+        ? "check-circle"
+        : type === "warning"
+            ? "exclamation-triangle"
+            : type === "info"
+                ? "info-circle"
+                : "x-circle";
 
 
-  // Create toast HTML dynamically using template literals.
-  // escapeHtml() prevents unsafe HTML from being inserted through the message.
-
-  const html = `
-        <div id="${id}" 
-             class="toast align-items-center border-0 text-bg-${type === "error" ? "danger" : type}" 
-             role="alert">
-
-            <div class="d-flex">
-
-                <div class="toast-body">
-
-                    <i class="bi bi-${icon} me-2"></i>
-
-                    ${escapeHtml(message)}
-
-                </div>
-
-                <button type="button"
-                        class="btn-close ${type === "error" || type === "success" || type === "warning" ? "btn-close-white" : ""} me-2 m-auto"
-                        data-bs-dismiss="toast">
-                </button>
-
-            </div>
-
-        </div>
-    `;
+    const toastType = type === "error" ? "danger" : type;
 
 
-  // Add the newly created toast HTML inside the toast container.
-  $("#toastContainer").append(html);
+    const html = `
+<div id="${id}"
+class="toast align-items-center border-0 text-bg-${toastType}"
+role="alert">
+
+    <div class="d-flex">
+
+    <div class="toast-body">
+
+    <i class="bi bi-${icon} me-2"></i>
+
+${escapeHtml(message)}
+
+</div>
+
+<button type="button"
+        class="btn-close btn-close-white me-2 m-auto"
+        data-bs-dismiss="toast">
+</button>
+
+</div>
+
+</div>
+`;
 
 
-  // Find the newly created toast element using its unique ID.
-  const el = document.getElementById(id);
+    $("#toastContainer").append(html);
 
 
-  // Create a Bootstrap toast object.
-  // delay: 4000 means the toast stays visible for 4 seconds.
-  const toast = new bootstrap.Toast(el, {
-    delay: 4000
-  });
+    const el = document.getElementById(id);
+
+    const toast = new bootstrap.Toast(el, {
+        delay: 4000
+    });
 
 
-  // Display the toast notification.
-  toast.show();
+    toast.show();
 
 
-  // Remove the toast HTML from the page after it disappears.
-  el.addEventListener("hidden.bs.toast", () => el.remove());
+    el.addEventListener("hidden.bs.toast", () => el.remove());
 
 }
 
@@ -216,70 +267,71 @@ function showToast(message, type = "success") {
 // 4. BACKEND ERROR MESSAGE
 // ==========================================
 
-// Extracts a meaningful error message from the Spring Boot response.
-// xhr contains information about the failed AJAX request.
-
 function backendError(xhr) {
 
-  // Status 0 generally means the browser could not establish
-  // a successful connection with the backend.
-  if (xhr.status === 0) {
+    if (xhr.status === 0) {
 
-    return "Cannot connect to Spring Boot. Check that the backend is running and CORS is configured if needed.";
+        return "Cannot connect to Spring Boot. Check that the backend is running.";
 
-  }
+    }
 
 
-  // Get the backend response.
-  // Prefer responseJSON; otherwise, use responseText.
-  const body = xhr.responseJSON || xhr.responseText;
+    const body = xhr.responseJSON || xhr.responseText;
 
 
-  // If backend returns an array of validation errors:
-  // Example:
-  // [
-  //   { "key": "email", "errorMessage": "Invalid email" },
-  //   { "key": "name", "errorMessage": "Name is required" }
-  // ]
+    // Handle validation error arrays
+    if (Array.isArray(body)) {
 
-  if (Array.isArray(body)) {
+        return body.map(e =>
+            `${e.key || "Field"}: ${e.errorMessage || "Invalid value"}`
+        ).join(" · ");
 
-    return body.map(e =>
-        `${e.key || "Field"}: ${e.errorMessage || "Invalid value"}`
-    ).join(" · ");
-
-  }
+    }
 
 
-  // If backend returns a JSON object:
-  // Example: { "message": "Customer not found" }
+    // Handle JSON error objects
+    if (body && typeof body === "object") {
 
-  if (body && typeof body === "object") {
+        if (body.message) return body.message;
 
-    return Object.entries(body)
-        .map(([k, v]) => `${k}: ${v}`)
-        .join(" · ");
+        if (body.error) return body.error;
 
-  }
+        return Object.entries(body)
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(" · ");
 
-
-  // If backend returns a plain text error message.
-  if (typeof body === "string" && body.trim()) {
-
-    return body;
-
-  }
+    }
 
 
-  // If no useful message is available,
-  // display a default message based on HTTP status code.
+    // Handle plain text errors
+    if (typeof body === "string" && body.trim()) {
 
-  return ({
-    400: "The request contains invalid data.",
-    404: "The requested record was not found.",
-    500: "The server encountered an error. Check the backend logs."
+        try {
 
-  })[xhr.status] || `Request failed (${xhr.status}).`;
+            const parsed = JSON.parse(body);
+
+            if (parsed.message) return parsed.message;
+
+            if (parsed.error) return parsed.error;
+
+        } catch (e) {
+
+            return body;
+
+        }
+
+    }
+
+
+    return ({
+
+        400: "The request contains invalid data.",
+        401: "Unauthorized. Please log in again.",
+        403: "You do not have permission to perform this action.",
+        404: "The requested record was not found.",
+        500: "The server encountered an error. Check the backend logs."
+
+    })[xhr.status] || `Request failed (${xhr.status}).`;
 
 }
 
@@ -288,33 +340,23 @@ function backendError(xhr) {
 // 5. HANDLE API ERRORS
 // ==========================================
 
-// Handles errors when an AJAX request fails.
-// Displays the error inside a specified HTML element
-// and also shows a toast notification.
-
 function handleError(xhr, target) {
 
-  // Extract a readable error message.
-  const message = backendError(xhr);
+    const message = backendError(xhr);
 
 
-  // If a target element is provided,
-  // display the error inside that element.
-  // Example: target = "#customerError"
+    if (target) {
 
-  if (target) {
+        $(target).html(`
+<div class="alert alert-danger py-2 small mb-0">
+    ${escapeHtml(message)}
+</div>
+`);
 
-    $(target).html(`
-            <div class="alert alert-danger py-2 small mb-0">
-                ${escapeHtml(message)}
-            </div>
-        `);
-
-  }
+    }
 
 
-  // Display the same error as a toast notification.
-  showToast(message, "error");
+    showToast(message, "error");
 
 }
 
@@ -323,35 +365,25 @@ function handleError(xhr, target) {
 // 6. BUTTON LOADING STATE
 // ==========================================
 
-// Disables a button and displays a loading spinner
-// while an API request is being processed.
-
 function setButtonLoading($button, loading, label = "Please wait…") {
 
-  if (loading) {
+    if (loading) {
 
-    // Save the original button HTML.
-    // Disable the button to prevent multiple clicks.
-    // Replace its content with a spinner and loading text.
+        $button
+            .data("old-text", $button.html())
+            .prop("disabled", true)
+            .html(`
+<span class="spinner-border spinner-border-sm me-2"></span>
+${escapeHtml(label)}
+`);
 
-    $button
-        .data("old-text", $button.html())
-        .prop("disabled", true)
-        .html(`
-                <span class="spinner-border spinner-border-sm me-2"></span>
-                ${label}
-            `);
+    } else {
 
-  } else {
+        $button
+            .prop("disabled", false)
+            .html($button.data("old-text"));
 
-    // Enable the button again.
-    // Restore its original HTML.
-
-    $button
-        .prop("disabled", false)
-        .html($button.data("old-text"));
-
-  }
+    }
 
 }
 
@@ -360,52 +392,44 @@ function setButtonLoading($button, loading, label = "Please wait…") {
 // 7. DYNAMIC TABLE GENERATOR
 // ==========================================
 
-// Generates an HTML table dynamically.
-// headers = column names.
-// rows = HTML table rows.
-
 function renderTable(headers, rows) {
 
-  // If there are no records, display an empty-state message.
+    if (!rows || !rows.length) {
 
-  if (!rows || !rows.length) {
+        return `
+<div class="empty-state compact">
+
+    <i class="bi bi-inbox"></i>
+
+<b>No records found</b>
+
+<span>The API returned an empty result.</span>
+
+</div>
+`;
+
+    }
+
 
     return `
-            <div class="empty-state compact">
+<div class="table-responsive">
 
-                <i class="bi bi-inbox"></i>
+    <table class="table align-middle">
 
-                <b>No records found</b>
+    <thead>
+    <tr>
+    ${headers.map(h => `<th>${h}</th>`).join("")}
+</tr>
+</thead>
 
-                <span>The API returned an empty result.</span>
+<tbody>
+${rows.join("")}
+</tbody>
 
-            </div>
-        `;
+</table>
 
-  }
-
-
-  // Generate the table using the provided headers and rows.
-
-  return `
-        <div class="table-responsive">
-
-            <table class="table align-middle">
-
-                <thead>
-                    <tr>
-                        ${headers.map(h => `<th>${h}</th>`).join("")}
-                    </tr>
-                </thead>
-
-                <tbody>
-                    ${rows.join("")}
-                </tbody>
-
-            </table>
-
-        </div>
-    `;
+</div>
+`;
 
 }
 
@@ -414,29 +438,22 @@ function renderTable(headers, rows) {
 // 8. FORMAT CURRENCY
 // ==========================================
 
-// Converts a number into Indian currency format.
-// Example: 15000 becomes ₹15,000.00
-
 function money(value) {
 
-  const n = Number(value);
+    const n = Number(value);
 
+    if (Number.isFinite(n)) {
 
-  // Check whether the value is a valid number.
-  if (Number.isFinite(n)) {
+        return "₹" + n.toLocaleString("en-IN", {
 
-    return "₹" + n.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
 
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+        });
 
-    });
+    }
 
-  }
-
-
-  // Return a dash if the value is invalid.
-  return "—";
+    return "—";
 
 }
 
@@ -445,18 +462,15 @@ function money(value) {
 // 9. FORMAT DATE
 // ==========================================
 
-// Extracts only the date portion from a date string.
-// Example: 2026-12-07T10:30:00 becomes 2026-12-07.
-
 function dateOnly(value) {
 
-  if (!value) {
+    if (!value) {
 
-    return "—";
+        return "—";
 
-  }
+    }
 
-  return String(value).slice(0, 10);
+    return String(value).slice(0, 10);
 
 }
 
@@ -465,38 +479,37 @@ function dateOnly(value) {
 // 10. CHECK BACKEND CONNECTION
 // ==========================================
 
-// Checks whether the Spring Boot backend is reachable.
-// Uses an existing backend endpoint to test connectivity.
-
 function checkApi() {
 
-  $.ajax({
+    $.ajax({
 
-    // Check whether the publicly accessible login page is reachable.
-    url: API_BASE_URL + "/frontend/login.html",
+        // Public frontend resource
+        url: API_BASE_URL + "/frontend/login.html",
 
-    method: "GET",
+        method: "GET",
 
-    timeout: 5000
+        timeout: 5000
 
-  })
+    })
 
-      .done(() => {
+    .done(() => {
 
         $("#apiStatus").text("API reachable");
 
-        $("#apiDot").addClass("online");
+        $("#apiDot")
+            .removeClass("offline")
+            .addClass("online");
 
-      })
+    })
 
-      .fail(() => {
+    .fail(() => {
 
         $("#apiStatus").text("API unavailable");
 
-        $("#apiDot").removeClass("online");
+        $("#apiDot")
+            .removeClass("online")
+            .addClass("offline");
 
-      });
-
-
+    });
 
 }
