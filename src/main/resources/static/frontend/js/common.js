@@ -472,38 +472,31 @@ function checkApi() {
 
   $.ajax({
 
-    // Send GET request to the backend.
-    url: API_BASE_URL + "/product/between-price?fromPrice=0&toPrice=0",
+    // Check whether the publicly accessible login page is reachable.
+    url: API_BASE_URL + "/frontend/login.html",
 
     method: "GET",
 
-    // Stop waiting after 5 seconds.
     timeout: 5000
 
   })
 
-
-      // If the request succeeds:
       .done(() => {
 
-        // Update API status text.
         $("#apiStatus").text("API reachable");
 
-        // Add online class to API indicator.
         $("#apiDot").addClass("online");
 
       })
 
-
-      // If the request fails:
       .fail(() => {
 
-        // Update API status text.
         $("#apiStatus").text("API unavailable");
 
-        // Remove online class from API indicator.
         $("#apiDot").removeClass("online");
 
       });
+
+
 
 }

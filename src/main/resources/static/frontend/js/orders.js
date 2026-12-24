@@ -133,7 +133,7 @@ $(function () {
 
   apiRequest({
 
-   url: `/product/by-id/${id}`,
+   url: `/product/by-productId/${id}`,
 
    method: "GET"
 
