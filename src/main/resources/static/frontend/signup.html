@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · OrderFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <style>
+    body { min-height:100vh; background:linear-gradient(135deg,#151d32 0%,#293451 48%,#5965df 100%); display:grid; place-items:center; padding:24px; }
+    .signup-card { width:min(100%,560px); border:0; border-radius:22px; box-shadow:0 24px 70px #0b122844; }
+    .brand-icon { width:50px; height:50px; border-radius:15px; background:#5965df; color:#fff; display:grid; place-items:center; font-size:23px; }
+    .form-control { padding:11px 13px; }
+  </style>
+</head>
+<body>
+<main class="card signup-card p-4 p-md-5">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div class="brand-icon"><i class="bi bi-box-seam"></i></div>
+    <div><h3 class="mb-0 fw-bold">OrderFlow</h3><div class="text-secondary small">ORDER & INVENTORY MANAGEMENT</div></div>
+  </div>
+  <h4 class="fw-bold mb-1">Create your account</h4>
+  <p class="text-secondary mb-4">Register to start using OrderFlow.</p>
+
+  <form id="signupForm" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="firstName" class="form-label fw-semibold">First name</label>
+        <input id="firstName" class="form-control" maxlength="60" autocomplete="given-name" required>
+      </div>
+      <div class="col-md-6">
+        <label for="lastName" class="form-label fw-semibold">Last name</label>
+        <input id="lastName" class="form-control" maxlength="60" autocomplete="family-name" required>
+      </div>
+      <div class="col-12">
+        <label for="email" class="form-label fw-semibold">Email address</label>
+        <input id="email" type="email" class="form-control" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <div class="col-12">
+        <label for="phoneNumber" class="form-label fw-semibold">Phone number</label>
+        <input id="phoneNumber" type="tel" class="form-control" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="tel" required>
+      </div>
+      <div class="col-12">
+        <label for="password" class="form-label fw-semibold">Password</label>
+        <input id="password" type="password" class="form-control" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+      </div>
+    </div>
+
+    <div id="signupMessage" class="alert d-none mt-3 py-2 small" role="alert" aria-live="polite"></div>
+    <button id="signupButton" class="btn btn-primary w-100 py-3 fw-semibold mt-4" type="submit">
+      <i class="bi bi-person-plus me-2"></i>Create account
+    </button>
+  </form>
+
+  <div class="text-center text-secondary small mt-4">
+    Already have an account? <a href="login.html" class="fw-semibold text-decoration-none">Sign in</a>
+  </div>
+</main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="js/config.js"></script>
+<script>
+  $(function () {
+    $('#signupForm').on('submit', function (event) {
+      event.preventDefault();
+      const $button = $('#signupButton');
+      const $message = $('#signupMessage');
+      $message.addClass('d-none').removeClass('alert-success alert-danger').text('');
+
+      const firstName = $('#firstName').val().trim();
+      const lastName = $('#lastName').val().trim();
+      const email = $('#email').val().trim();
+      const phoneNumber = $('#phoneNumber').val().trim();
+      const password = $('#password').val();
+
+      if (!/^[A-Za-z]+$/.test(firstName) || !/^[A-Za-z]+$/.test(lastName)) {
+        $message.removeClass('d-none').addClass('alert-danger').text('First and last name must contain letters only.');
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(phoneNumber)) {
+        $message.removeClass('d-none').addClass('alert-danger').text('Enter a valid 10-digit phone number.');
+        return;
+      }
+      if (password.length < 8) {
+        $message.removeClass('d-none').addClass('alert-danger').text('Password must contain at least 8 characters.');
+        return;
+      }
+
+      $button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Creating account…');
+      $.ajax({
+        url: API_BASE_URL + '/customer/register',
+        method: 'POST',
+        contentType: 'application/json',
+        dataType: 'text',
+        data: JSON.stringify({ firstName, lastName, email, phoneNumber, password })
+      }).done(function () {
+        $message.removeClass('d-none alert-danger').addClass('alert-success').text('Account created successfully. You can now sign in.');
+        $('#signupForm')[0].reset();
+        window.setTimeout(function () { window.location.href = 'login.html'; }, 1200);
+      }).fail(function (xhr) {
+        let message = 'Unable to create account. Please check your details and try again.';
+        const body = xhr.responseJSON;
+        if (Array.isArray(body)) {
+          message = body.map(item => item.errorMessage || item.message || '').filter(Boolean).join(' ');
+        } else if (body && typeof body === 'object') {
+          message = Object.values(body).join(' ');
+        } else if (xhr.responseText) {
+          message = xhr.responseText;
+        }
+        $message.removeClass('d-none alert-success').addClass('alert-danger').text(message || 'Registration failed.');
+      }).always(function () {
+        $button.prop('disabled', false).html('<i class="bi bi-person-plus me-2"></i>Create account');
+      });
+    });
+  });
+</script>
+</body>
+</html>

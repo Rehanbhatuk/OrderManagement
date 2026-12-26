@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
 
         log.error("An unexpected error occurred: ", e);
 
-        return ResponseEntity.status(500).body(e.getErrors());
+        return ResponseEntity.badRequest().body(e.getErrors());
     }
 
 

@@ -1,58 +1,57 @@
+
 <!doctype html>
 <html lang="en">
 
 <head>
-  <!-- Basic page configuration -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>OrderFlow · Admin Dashboard</title>
+  <title>OrderFlow · Management Console</title>
 
-  <!-- Bootstrap CSS for layout, forms, buttons, modals, grid system, etc. -->
+  <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
   <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-  <!-- Custom CSS files -->
+  <!-- Custom CSS -->
   <link href="css/style.css" rel="stylesheet">
   <link href="css/responsive.css" rel="stylesheet">
+
+  <!-- Redirect to login if no token exists -->
+  <script>
+    if (!localStorage.getItem("orderflow_token")) {
+      window.location.replace("login.html");
+    }
+  </script>
 </head>
 
 <body>
-<script>
-  if (!localStorage.getItem("orderflow_token")) window.location.replace("login.html");
-</script>
 
-<!-- Main application wrapper -->
 <div class="app-shell">
 
   <!-- ================================================= -->
-  <!-- 1. SIDEBAR / LEFT NAVIGATION PANEL -->
+  <!-- 1. SIDEBAR -->
   <!-- ================================================= -->
 
   <aside class="sidebar" id="sidebar">
 
-    <!-- Application logo and branding -->
     <a class="brand" href="#dashboard">
-      <span class="brand-mark">
-        <i class="bi bi-box-seam"></i>
-      </span>
+            <span class="brand-mark">
+                <i class="bi bi-box-seam"></i>
+            </span>
 
       <span>
-        Order<span class="brand-light">Flow</span>
-        <small>MANAGEMENT CONSOLE</small>
-      </span>
+                Order<span class="brand-light">Flow</span>
+                <small>MANAGEMENT CONSOLE</small>
+            </span>
     </a>
 
-    <!-- Sidebar section heading -->
     <div class="nav-label">WORKSPACE</div>
 
-    <!-- Navigation links -->
-    <!-- data-page is used by JavaScript to identify which page to open -->
     <nav class="side-nav">
 
-      <a class="nav-link active" href="#dashboard" data-page="dashboard">
+      <a class="nav-link active admin-only" href="#dashboard" data-page="dashboard">
         <i class="bi bi-grid-1x2"></i>Dashboard
       </a>
 
@@ -82,11 +81,10 @@
 
     </nav>
 
-    <!-- Sidebar bottom section: Backend API connection status -->
+    <!-- API connection status -->
     <div class="sidebar-bottom">
 
       <div class="api-status">
-        <!-- JavaScript changes this dot according to API connection status -->
         <span class="status-dot" id="apiDot"></span>
 
         <div>
@@ -95,7 +93,6 @@
         </div>
       </div>
 
-      <!-- Application footer information -->
       <div class="sidebar-foot">
         ORDER & INVENTORY<br>
         MANAGEMENT SYSTEM
@@ -107,39 +104,32 @@
 
 
   <!-- ================================================= -->
-  <!-- 2. MAIN CONTENT AREA -->
+  <!-- 2. MAIN AREA -->
   <!-- ================================================= -->
 
   <main class="main-area">
 
     <!-- ================================================= -->
-    <!-- 2.1 TOP HEADER / NAVIGATION BAR -->
+    <!-- 2.1 TOPBAR -->
     <!-- ================================================= -->
 
     <header class="topbar">
 
-      <!-- Mobile sidebar toggle button -->
-      <!-- JavaScript handles this using #menuToggle -->
-      <button class="btn icon-btn d-lg-none" id="menuToggle">
+      <button class="btn icon-btn d-lg-none" id="menuToggle" type="button">
         <i class="bi bi-list"></i>
       </button>
 
-      <!-- Dynamic page heading -->
       <div>
-        <div class="eyebrow">ADMINISTRATION</div>
-
-        <!-- JavaScript updates this heading during navigation -->
+        <div class="eyebrow">MANAGEMENT CONSOLE</div>
         <h1 id="pageTitle">Dashboard</h1>
       </div>
 
-      <!-- Right side header actions -->
       <div class="top-actions">
 
-        <!-- JavaScript displays today's date here -->
         <span class="today-label" id="todayLabel"></span>
 
-        <!-- Refresh currently selected page -->
-        <button class="btn icon-btn" id="refreshPage" title="Refresh current page">
+        <button class="btn icon-btn" id="refreshPage"
+                type="button" title="Refresh current page">
           <i class="bi bi-arrow-clockwise"></i>
         </button>
 
@@ -147,29 +137,30 @@
           <div class="small fw-semibold" id="signedInEmail">Signed in</div>
           <div class="text-secondary" style="font-size:10px" id="signedInRole"></div>
         </div>
-        <button class="btn btn-outline-danger btn-sm" id="logoutButton" type="button" title="Sign out">
+
+        <button class="btn btn-outline-danger btn-sm"
+                id="logoutButton"
+                type="button">
           <i class="bi bi-box-arrow-right me-1"></i>Logout
         </button>
 
       </div>
+
     </header>
 
 
     <!-- ================================================= -->
-    <!-- 3. PAGE CONTENT WRAPPER -->
+    <!-- 3. PAGE CONTENT -->
     <!-- ================================================= -->
 
     <div class="content-wrap">
 
-
       <!-- ================================================= -->
-      <!-- 3.1 DASHBOARD PAGE -->
+      <!-- 3.1 DASHBOARD -->
       <!-- ================================================= -->
 
-      <!-- Only the section having 'active' class is visible -->
       <section class="page-section active admin-only" id="page-dashboard">
 
-        <!-- Dashboard welcome message and quick navigation -->
         <div class="welcome-row">
 
           <div>
@@ -179,15 +170,12 @@
             </p>
           </div>
 
-          <!-- data-go tells JavaScript to navigate to the orders page -->
           <button class="btn btn-primary" data-go="orders">
             <i class="bi bi-plus-lg me-2"></i>Create order
           </button>
 
         </div>
 
-
-        <!-- Information about currently unavailable backend endpoints -->
         <div class="alert alert-info small-note">
           <i class="bi bi-info-circle me-2"></i>
           Dashboard totals are shown only when an existing API can supply them.
@@ -195,33 +183,24 @@
           for products, categories or orders.
         </div>
 
-
-        <!-- Dashboard metric cards -->
         <div class="row g-3 metric-grid">
 
-          <!-- Active customers metric -->
+          <!-- Customers -->
           <div class="col-12 col-sm-6 col-xl-3">
             <div class="metric-card">
-
               <div class="metric-icon purple">
                 <i class="bi bi-people"></i>
               </div>
 
               <div class="metric-label">Active customers</div>
-
-              <!-- JavaScript inserts the customer count returned by the API -->
               <div class="metric-value" id="metricCustomers">—</div>
-
               <div class="metric-foot">From active customer API</div>
-
             </div>
           </div>
 
-
-          <!-- Products metric -->
+          <!-- Products -->
           <div class="col-12 col-sm-6 col-xl-3">
             <div class="metric-card">
-
               <div class="metric-icon blue">
                 <i class="bi bi-boxes"></i>
               </div>
@@ -229,15 +208,12 @@
               <div class="metric-label">Products</div>
               <div class="metric-value metric-na">Not available</div>
               <div class="metric-foot">No all-products endpoint</div>
-
             </div>
           </div>
 
-
-          <!-- Categories metric -->
+          <!-- Categories -->
           <div class="col-12 col-sm-6 col-xl-3">
             <div class="metric-card">
-
               <div class="metric-icon orange">
                 <i class="bi bi-tags"></i>
               </div>
@@ -245,15 +221,12 @@
               <div class="metric-label">Categories</div>
               <div class="metric-value metric-na">Not available</div>
               <div class="metric-foot">No category retrieval endpoint</div>
-
             </div>
           </div>
 
-
-          <!-- Orders metric -->
+          <!-- Orders -->
           <div class="col-12 col-sm-6 col-xl-3">
             <div class="metric-card">
-
               <div class="metric-icon green">
                 <i class="bi bi-receipt"></i>
               </div>
@@ -261,7 +234,6 @@
               <div class="metric-label">Orders</div>
               <div class="metric-value metric-na">Not available</div>
               <div class="metric-foot">Date-range query only</div>
-
             </div>
           </div>
 
@@ -271,41 +243,31 @@
         <!-- Dashboard lower section -->
         <div class="row g-3 mt-1">
 
-          <!-- Recent orders section -->
+          <!-- Recent orders -->
           <div class="col-xl-7">
 
             <div class="panel h-100">
 
               <div class="panel-heading">
-
                 <div>
                   <h3>Recent orders</h3>
                   <p>Choose a date range to retrieve orders</p>
                 </div>
 
-                <!-- Navigate to orders page -->
                 <a href="#orders" class="text-link">
                   View orders <i class="bi bi-arrow-up-right"></i>
                 </a>
-
               </div>
 
-
-              <!-- Form for searching orders by date range -->
-              <!-- JavaScript handles submission using #dashboardOrderSearch -->
               <form id="dashboardOrderSearch" class="row g-2 align-items-end mb-3">
 
                 <div class="col-sm-5">
-                  <label class="form-label">From date</label>
-
-                  <!-- JavaScript sets the default date -->
+                  <label class="form-label" for="dashFrom">From date</label>
                   <input type="date" class="form-control" id="dashFrom" required>
                 </div>
 
                 <div class="col-sm-5">
-                  <label class="form-label">To date</label>
-
-                  <!-- JavaScript sets today's date by default -->
+                  <label class="form-label" for="dashTo">To date</label>
                   <input type="date" class="form-control" id="dashTo" required>
                 </div>
 
@@ -317,8 +279,6 @@
 
               </form>
 
-
-              <!-- JavaScript inserts the order table or error/loading message here -->
               <div id="recentOrders" class="empty-state">
                 <i class="bi bi-calendar3"></i>
                 <b>No order search yet</b>
@@ -329,7 +289,7 @@
           </div>
 
 
-          <!-- Quick navigation actions -->
+          <!-- Quick actions -->
           <div class="col-xl-5">
 
             <div class="panel h-100">
@@ -341,61 +301,56 @@
                 </div>
               </div>
 
-
-              <!-- Each button navigates using its data-go attribute -->
               <div class="quick-actions">
 
-                <button data-go="customers">
-                  <span class="quick-icon purple">
-                    <i class="bi bi-person-plus"></i>
-                  </span>
+                <button type="button" data-go="customers">
+                                    <span class="quick-icon purple">
+                                        <i class="bi bi-person-plus"></i>
+                                    </span>
 
                   <span>
-                    <b>Add customer</b>
-                    <small>Create a customer record</small>
-                  </span>
+                                        <b>Add customer</b>
+                                        <small>Create a customer record</small>
+                                    </span>
 
                   <i class="bi bi-chevron-right"></i>
                 </button>
 
-
-                <button data-go="products">
-                  <span class="quick-icon blue">
-                    <i class="bi bi-box-seam"></i>
-                  </span>
+                <button type="button" data-go="products">
+                                    <span class="quick-icon blue">
+                                        <i class="bi bi-box-seam"></i>
+                                    </span>
 
                   <span>
-                    <b>Add product</b>
-                    <small>Register inventory</small>
-                  </span>
+                                        <b>Add product</b>
+                                        <small>Register inventory</small>
+                                    </span>
 
                   <i class="bi bi-chevron-right"></i>
                 </button>
 
-
-                <button data-go="categories">
-                  <span class="quick-icon orange">
-                    <i class="bi bi-tag"></i>
-                  </span>
+                <button type="button" data-go="categories">
+                                    <span class="quick-icon orange">
+                                        <i class="bi bi-tag"></i>
+                                    </span>
 
                   <span>
-                    <b>Add category</b>
-                    <small>Create a product category</small>
-                  </span>
+                                        <b>Add category</b>
+                                        <small>Create a product category</small>
+                                    </span>
 
                   <i class="bi bi-chevron-right"></i>
                 </button>
 
-
-                <button data-go="orders">
-                  <span class="quick-icon green">
-                    <i class="bi bi-cart-plus"></i>
-                  </span>
+                <button type="button" data-go="orders">
+                                    <span class="quick-icon green">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </span>
 
                   <span>
-                    <b>Create order</b>
-                    <small>Place a customer order</small>
-                  </span>
+                                        <b>Create order</b>
+                                        <small>Place a customer order</small>
+                                    </span>
 
                   <i class="bi bi-chevron-right"></i>
                 </button>
@@ -411,12 +366,11 @@
 
 
       <!-- ================================================= -->
-      <!-- 3.2 CUSTOMERS PAGE -->
+      <!-- 3.2 CUSTOMERS -->
       <!-- ================================================= -->
 
       <section class="page-section admin-only" id="page-customers">
 
-        <!-- Page heading and new customer button -->
         <div class="section-intro">
 
           <div>
@@ -424,20 +378,17 @@
             <p>Find, create and update customer records.</p>
           </div>
 
-          <!-- Opens Bootstrap customer creation modal -->
           <button class="btn btn-primary"
                   data-bs-toggle="modal"
                   data-bs-target="#customerModal"
                   id="newCustomerBtn">
-
             <i class="bi bi-plus-lg me-2"></i>New customer
-
           </button>
 
         </div>
 
 
-        <!-- Customer search panel -->
+        <!-- Customer search -->
         <div class="panel">
 
           <div class="panel-heading">
@@ -447,13 +398,10 @@
             </div>
           </div>
 
-
-          <!-- Customer search form -->
           <form id="customerSearch" class="row g-2">
 
-            <!-- Select search method -->
             <div class="col-md-4">
-              <label class="form-label">Search type</label>
+              <label class="form-label" for="customerSearchType">Search type</label>
 
               <select class="form-select" id="customerSearchType">
                 <option value="id">Customer ID</option>
@@ -461,10 +409,8 @@
               </select>
             </div>
 
-
-            <!-- Enter search value -->
             <div class="col-md-6">
-              <label class="form-label">Search value</label>
+              <label class="form-label" for="customerSearchValue">Search value</label>
 
               <input class="form-control"
                      id="customerSearchValue"
@@ -472,8 +418,6 @@
                      required>
             </div>
 
-
-            <!-- Submit customer search -->
             <div class="col-md-2 d-flex align-items-end">
               <button class="btn btn-dark w-100" type="submit">
                 Search
@@ -482,14 +426,12 @@
 
           </form>
 
-
-          <!-- JavaScript displays the searched customer here -->
           <div id="customerSearchResult" class="mt-3"></div>
 
         </div>
 
 
-        <!-- Active customers table -->
+        <!-- Customer table -->
         <div class="panel mt-3">
 
           <div class="panel-heading">
@@ -499,15 +441,12 @@
               <p>Live records returned by the backend</p>
             </div>
 
-            <!-- Reload customer records -->
             <button class="btn btn-outline-secondary btn-sm" id="reloadCustomers">
               <i class="bi bi-arrow-clockwise me-1"></i>Refresh
             </button>
 
           </div>
 
-
-          <!-- Responsive customer table -->
           <div class="table-responsive">
 
             <table class="table align-middle">
@@ -519,15 +458,15 @@
                 <th>Email</th>
                 <th>Phone</th>
                 <th>Registered</th>
+                <th>Role</th>
                 <th>Status</th>
                 <th></th>
               </tr>
               </thead>
 
-              <!-- JavaScript dynamically inserts customer records here -->
               <tbody id="customersTable">
               <tr>
-                <td colspan="7" class="table-placeholder">
+                <td colspan="8" class="table-placeholder">
                   Load customers to view records.
                 </td>
               </tr>
@@ -536,18 +475,18 @@
             </table>
 
           </div>
+
         </div>
 
       </section>
 
 
       <!-- ================================================= -->
-      <!-- 3.3 PRODUCTS PAGE -->
+      <!-- 3.3 PRODUCTS -->
       <!-- ================================================= -->
 
       <section class="page-section" id="page-products">
 
-        <!-- Product page heading -->
         <div class="section-intro">
 
           <div>
@@ -555,19 +494,16 @@
             <p>Look up products, browse available filters and manage stock.</p>
           </div>
 
-          <!-- Opens Bootstrap product creation modal -->
           <button class="btn btn-primary"
                   data-bs-toggle="modal"
                   data-bs-target="#productModal">
-
             <i class="bi bi-plus-lg me-2"></i>New product
-
           </button>
 
         </div>
 
 
-        <!-- Product search and filter panel -->
+        <!-- Product search -->
         <div class="panel">
 
           <div class="panel-heading">
@@ -577,13 +513,10 @@
             </div>
           </div>
 
-
-          <!-- Product search form -->
           <form id="productSearch" class="row g-2">
 
-            <!-- Select product search method -->
             <div class="col-lg-3">
-              <label class="form-label">Lookup</label>
+              <label class="form-label" for="productSearchType">Lookup</label>
 
               <select class="form-select" id="productSearchType">
                 <option value="id">By product ID</option>
@@ -593,10 +526,8 @@
               </select>
             </div>
 
-
-            <!-- Search value input -->
             <div class="col-lg-3" id="productValueWrap">
-              <label class="form-label">Value</label>
+              <label class="form-label" for="productSearchValue">Value</label>
 
               <input class="form-control"
                      id="productSearchValue"
@@ -604,11 +535,8 @@
                      placeholder="Product ID">
             </div>
 
-
-            <!-- Additional price input, initially hidden -->
-            <!-- JavaScript displays this when search type is price -->
             <div class="col-lg-3 d-none" id="productToWrap">
-              <label class="form-label">To price</label>
+              <label class="form-label" for="productToValue">To price</label>
 
               <input type="number"
                      min="0"
@@ -617,8 +545,6 @@
                      id="productToValue">
             </div>
 
-
-            <!-- Submit product search -->
             <div class="col-lg-3 d-flex align-items-end">
               <button class="btn btn-dark w-100" type="submit">
                 <i class="bi bi-search me-2"></i>Search products
@@ -627,22 +553,18 @@
 
           </form>
 
-
-          <!-- JavaScript inserts product search results here -->
           <div id="productsResults" class="mt-3">
-
             <div class="empty-state compact">
               <i class="bi bi-box"></i>
               <b>No products loaded</b>
               <span>Search by ID, name, category or price range.</span>
             </div>
-
           </div>
 
         </div>
 
 
-        <!-- Update existing product stock -->
+        <!-- Update stock -->
         <div class="panel mt-3">
 
           <div class="panel-heading">
@@ -652,12 +574,10 @@
             </div>
           </div>
 
-
-          <!-- Stock update form -->
           <form id="stockForm" class="row g-2 align-items-end">
 
             <div class="col-md-5">
-              <label class="form-label">Product ID</label>
+              <label class="form-label" for="stockProductId">Product ID</label>
 
               <input type="number"
                      min="1"
@@ -666,9 +586,8 @@
                      required>
             </div>
 
-
             <div class="col-md-5">
-              <label class="form-label">New stock quantity</label>
+              <label class="form-label" for="newStock">New stock quantity</label>
 
               <input type="number"
                      min="0"
@@ -676,7 +595,6 @@
                      id="newStock"
                      required>
             </div>
-
 
             <div class="col-md-2">
               <button class="btn btn-primary w-100" type="submit">
@@ -692,25 +610,20 @@
 
 
       <!-- ================================================= -->
-      <!-- 3.4 CATEGORIES PAGE -->
+      <!-- 3.4 CATEGORIES -->
       <!-- ================================================= -->
 
       <section class="page-section admin-only" id="page-categories">
 
-        <!-- Category page heading -->
         <div class="section-intro">
-
           <div>
             <h2>Category management</h2>
             <p>Create categories for grouping products.</p>
           </div>
-
         </div>
-
 
         <div class="row g-3">
 
-          <!-- Add category form -->
           <div class="col-lg-6">
 
             <div class="panel">
@@ -722,12 +635,10 @@
                 </div>
               </div>
 
-
               <form id="categoryForm">
 
-                <!-- Category name -->
                 <div class="mb-3">
-                  <label class="form-label">Category name</label>
+                  <label class="form-label" for="categoryName">Category name</label>
 
                   <input class="form-control"
                          id="categoryName"
@@ -736,10 +647,8 @@
                          placeholder="e.g. Accessories">
                 </div>
 
-
-                <!-- Category description -->
                 <div class="mb-3">
-                  <label class="form-label">Description</label>
+                  <label class="form-label" for="categoryDescription">Description</label>
 
                   <textarea class="form-control"
                             id="categoryDescription"
@@ -747,10 +656,8 @@
                             placeholder="Describe this category"></textarea>
                 </div>
 
-
-                <!-- Category active/inactive status -->
                 <div class="mb-3">
-                  <label class="form-label">Active status</label>
+                  <label class="form-label" for="categoryStatus">Active status</label>
 
                   <select class="form-select" id="categoryStatus">
                     <option value="ACTIVE">ACTIVE</option>
@@ -758,8 +665,6 @@
                   </select>
                 </div>
 
-
-                <!-- JavaScript handles category form submission -->
                 <button class="btn btn-primary" type="submit">
                   Create category
                 </button>
@@ -770,7 +675,6 @@
           </div>
 
 
-          <!-- Explanation of unavailable category listing -->
           <div class="col-lg-6">
 
             <div class="panel limitation-panel">
@@ -797,25 +701,21 @@
 
 
       <!-- ================================================= -->
-      <!-- 3.5 ORDERS PAGE -->
+      <!-- 3.5 ORDERS -->
       <!-- ================================================= -->
 
       <section class="page-section" id="page-orders">
 
-        <!-- Order page heading -->
         <div class="section-intro">
-
           <div>
             <h2>Order management</h2>
             <p>Create orders and retrieve orders within a date range.</p>
           </div>
-
         </div>
-
 
         <div class="row g-3">
 
-          <!-- Create order section -->
+          <!-- Create order -->
           <div class="col-xl-7">
 
             <div class="panel">
@@ -827,13 +727,10 @@
                 </div>
               </div>
 
-
-              <!-- Order creation form -->
               <form id="orderForm">
 
-                <!-- Customer ID for whom the order is being created -->
                 <div class="mb-3">
-                  <label class="form-label">Customer ID</label>
+                  <label class="form-label" for="orderCustomerId">Customer ID</label>
 
                   <input type="number"
                          min="1"
@@ -844,7 +741,7 @@
                 </div>
 
 
-                <!-- Order items builder -->
+                <!-- Order item builder -->
                 <div class="products-builder">
 
                   <div class="builder-title">
@@ -852,12 +749,10 @@
                     <span>Add at least one product</span>
                   </div>
 
-
                   <div class="row g-2 align-items-end">
 
-                    <!-- Product ID input -->
                     <div class="col-sm-5">
-                      <label class="form-label">Product ID</label>
+                      <label class="form-label" for="orderProductId">Product ID</label>
 
                       <input type="number"
                              min="1"
@@ -865,10 +760,8 @@
                              id="orderProductId">
                     </div>
 
-
-                    <!-- Product quantity input -->
                     <div class="col-sm-3">
-                      <label class="form-label">Quantity</label>
+                      <label class="form-label" for="orderQuantity">Quantity</label>
 
                       <input type="number"
                              min="1"
@@ -877,22 +770,16 @@
                              id="orderQuantity">
                     </div>
 
-
-                    <!-- JavaScript handles adding products to the order -->
                     <div class="col-sm-4">
                       <button class="btn btn-outline-primary w-100"
                               type="button"
                               id="addOrderItem">
-
                         <i class="bi bi-plus-lg me-1"></i>Add product
-
                       </button>
                     </div>
 
                   </div>
 
-
-                  <!-- JavaScript dynamically displays added order items -->
                   <div id="orderItems" class="mt-3">
                     <div class="empty-line">No products added yet.</div>
                   </div>
@@ -904,18 +791,16 @@
                 <div class="row g-2 mt-3">
 
                   <div class="col-md-6">
-                    <label class="form-label">Order date</label>
+                    <label class="form-label" for="orderDate">Order date</label>
 
-                    <!-- JavaScript sets today's date by default -->
                     <input type="date"
                            class="form-control"
                            id="orderDate"
                            required>
                   </div>
 
-
                   <div class="col-md-6">
-                    <label class="form-label">Order status</label>
+                    <label class="form-label" for="orderStatus">Order status</label>
 
                     <input class="form-control"
                            id="orderStatus"
@@ -926,26 +811,17 @@
                 </div>
 
 
-                <!-- Dynamically calculated total order amount -->
                 <div class="order-total">
                   <span>Calculated order total</span>
-
-                  <!-- JavaScript updates this value -->
                   <strong id="orderTotal">₹0.00</strong>
                 </div>
 
-
-                <!-- Submit order to backend -->
                 <button class="btn btn-primary w-100 mt-3"
                         type="submit"
                         id="submitOrder">
-
                   <i class="bi bi-check2-circle me-2"></i>Submit order
-
                 </button>
 
-
-                <!-- Backend DTO and validation information -->
                 <div class="form-text mt-2">
                   The backend validator requires customerId and productsList.
                   The service also uses orderDate, status and totalAmount,
@@ -958,7 +834,7 @@
           </div>
 
 
-          <!-- Search orders by date range -->
+          <!-- Search orders -->
           <div class="col-xl-5">
 
             <div class="panel">
@@ -970,12 +846,10 @@
                 </div>
               </div>
 
-
-              <!-- Order date search form -->
               <form id="orderDateSearch">
 
                 <div class="mb-3">
-                  <label class="form-label">From date</label>
+                  <label class="form-label" for="orderFrom">From date</label>
 
                   <input type="date"
                          class="form-control"
@@ -983,9 +857,8 @@
                          required>
                 </div>
 
-
                 <div class="mb-3">
-                  <label class="form-label">To date</label>
+                  <label class="form-label" for="orderTo">To date</label>
 
                   <input type="date"
                          class="form-control"
@@ -993,15 +866,12 @@
                          required>
                 </div>
 
-
                 <button class="btn btn-dark w-100" type="submit">
                   <i class="bi bi-search me-2"></i>Fetch orders
                 </button>
 
               </form>
 
-
-              <!-- JavaScript inserts the retrieved orders or errors here -->
               <div id="ordersResults" class="mt-3"></div>
 
             </div>
@@ -1013,22 +883,20 @@
 
 
       <!-- ================================================= -->
-      <!-- 3.6 PAYMENTS PAGE -->
+      <!-- 3.6 PAYMENTS -->
       <!-- ================================================= -->
 
       <section class="page-section admin-only" id="page-payments">
 
-        <!-- Payment page heading -->
         <div class="section-intro">
-
           <div>
             <h2>Payment management</h2>
             <p>Review payment status, order payment history and outstanding orders.</p>
           </div>
-
         </div>
 
 
+        <!-- Make payment -->
         <div class="panel">
 
           <div class="panel-heading">
@@ -1045,9 +913,7 @@
             <div class="row g-3">
 
               <div class="col-md-6 col-xl-3">
-                <label for="makePaymentOrderId" class="form-label">
-                  Order ID
-                </label>
+                <label for="makePaymentOrderId" class="form-label">Order ID</label>
 
                 <input type="number"
                        class="form-control"
@@ -1058,9 +924,7 @@
               </div>
 
               <div class="col-md-6 col-xl-3">
-                <label for="makePaymentProductId" class="form-label">
-                  Product ID
-                </label>
+                <label for="makePaymentProductId" class="form-label">Product ID</label>
 
                 <input type="number"
                        class="form-control"
@@ -1071,9 +935,7 @@
               </div>
 
               <div class="col-md-6 col-xl-3">
-                <label for="makePaymentAmount" class="form-label">
-                  Payment Amount (₹)
-                </label>
+                <label for="makePaymentAmount" class="form-label">Payment Amount (₹)</label>
 
                 <input type="number"
                        class="form-control"
@@ -1085,54 +947,37 @@
               </div>
 
               <div class="col-md-6 col-xl-3">
-                <label for="makePaymentMethod" class="form-label">
-                  Payment Method
-                </label>
+                <label for="makePaymentMethod" class="form-label">Payment Method</label>
 
-                <select class="form-select"
-                        id="makePaymentMethod"
-                        required>
-
-                  <option value="" selected disabled>
-                    Select method
-                  </option>
-
+                <select class="form-select" id="makePaymentMethod" required>
+                  <option value="" selected disabled>Select method</option>
                   <option value="CASH">Cash</option>
                   <option value="UPI">UPI</option>
                   <option value="CARD">Card</option>
                   <option value="NET_BANKING">Net Banking</option>
-
                 </select>
               </div>
 
             </div>
 
             <div class="d-flex justify-content-end mt-3">
-
               <button type="submit"
                       class="btn btn-primary"
                       id="makePaymentButton">
-
-                <i class="bi bi-credit-card me-2"></i>
-                Make Payment
-
+                <i class="bi bi-credit-card me-2"></i>Make Payment
               </button>
-
             </div>
 
           </form>
 
-          <div id="makePaymentResult"
-               class="mt-3"
-               aria-live="polite">
-          </div>
+          <div id="makePaymentResult" class="mt-3" aria-live="polite"></div>
 
         </div>
 
 
         <div class="row g-3">
 
-          <!-- Search payments by status -->
+          <!-- Payments by status -->
           <div class="col-xl-6">
 
             <div class="panel">
@@ -1144,19 +989,16 @@
                 </div>
               </div>
 
-
-              <!-- Payment status search form -->
               <form id="paymentStatusForm" class="row g-2">
 
                 <div class="col-8">
-                  <label class="form-label">Status prefix</label>
+                  <label class="form-label" for="paymentStatus">Status prefix</label>
 
                   <select class="form-select" id="paymentStatus">
                     <option value="DONE">DONE</option>
                     <option value="OUTSTANDING">OUTSTANDING</option>
                   </select>
                 </div>
-
 
                 <div class="col-4 d-flex align-items-end">
                   <button class="btn btn-dark w-100" type="submit">
@@ -1166,15 +1008,13 @@
 
               </form>
 
-
-              <!-- JavaScript displays payment search results here -->
               <div id="paymentStatusResults" class="mt-3"></div>
 
             </div>
           </div>
 
 
-          <!-- Search payment history by order ID -->
+          <!-- Payment history -->
           <div class="col-xl-6">
 
             <div class="panel">
@@ -1186,12 +1026,10 @@
                 </div>
               </div>
 
-
-              <!-- Payment history search form -->
               <form id="paymentHistoryForm" class="row g-2">
 
                 <div class="col-8">
-                  <label class="form-label">Order ID</label>
+                  <label class="form-label" for="paymentOrderId">Order ID</label>
 
                   <input type="number"
                          min="1"
@@ -1199,7 +1037,6 @@
                          class="form-control"
                          required>
                 </div>
-
 
                 <div class="col-4 d-flex align-items-end">
                   <button class="btn btn-dark w-100" type="submit">
@@ -1209,15 +1046,13 @@
 
               </form>
 
-
-              <!-- JavaScript displays payment history here -->
               <div id="paymentHistoryResults" class="mt-3"></div>
 
             </div>
           </div>
 
 
-          <!-- Retrieve unpaid orders -->
+          <!-- Unpaid orders -->
           <div class="col-12">
 
             <div class="panel">
@@ -1229,24 +1064,15 @@
                   <p>Orders returned by the existing unpaid-orders endpoint</p>
                 </div>
 
-
-                <!-- JavaScript calls the unpaid-orders API when clicked -->
                 <button class="btn btn-outline-secondary btn-sm" id="loadUnpaid">
-
                   <i class="bi bi-arrow-clockwise me-1"></i>Load unpaid orders
-
                 </button>
 
               </div>
 
-
-              <!-- JavaScript displays unpaid order results here -->
               <div id="unpaidResults" class="empty-state compact">
-
                 <i class="bi bi-wallet2"></i>
-
                 <span>Click “Load unpaid orders” to fetch live data.</span>
-
               </div>
 
             </div>
@@ -1256,27 +1082,46 @@
 
       </section>
 
+
+      <!-- ================================================= -->
+      <!-- 3.7 MY ORDERS -->
+      <!-- ================================================= -->
+
+      <section class="page-section user-only" id="page-my-orders">
+
+        <div class="section-intro">
+
+          <div>
+            <h2>My orders</h2>
+            <p>Only orders linked to your signed-in account are shown here.</p>
+          </div>
+
+          <button class="btn btn-outline-secondary btn-sm" id="reloadMyOrders">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+
+        </div>
+
+        <div class="panel">
+          <div id="myOrdersResults" class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <b>Your orders</b>
+            <span>Loading your orders…</span>
+          </div>
+        </div>
+
+      </section>
+
     </div>
 
 
     <!-- ================================================= -->
-    <!-- 4. MAIN CONTENT FOOTER -->
+    <!-- 4. FOOTER -->
     <!-- ================================================= -->
 
     <footer class="footer">
-      OrderFlow Admin <span>·</span> Connected to your Spring Boot REST API
+      OrderFlow <span>·</span> Connected to your Spring Boot REST API
     </footer>
-
-  
-  <section class="page-section" id="page-my-orders">
-    <div class="section-intro">
-      <div><h2>My orders</h2><p>Only orders linked to your signed-in account are shown here.</p></div>
-      <button class="btn btn-outline-secondary btn-sm" id="reloadMyOrders"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
-    </div>
-    <div class="panel">
-      <div id="myOrdersResults" class="empty-state"><i class="bi bi-receipt"></i><b>Your orders</b><span>Loading your orders…</span></div>
-    </div>
-  </section>
 
   </main>
 
@@ -1284,25 +1129,22 @@
 
 
 <!-- ================================================= -->
-<!-- 5. TOAST NOTIFICATION CONTAINER -->
+<!-- 5. TOAST CONTAINER -->
 <!-- ================================================= -->
 
-<!-- JavaScript dynamically creates Bootstrap toast notifications here -->
 <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
 
 
 <!-- ================================================= -->
-<!-- 6. CUSTOMER CREATION MODAL -->
+<!-- 6. CUSTOMER MODAL -->
 <!-- ================================================= -->
 
-<!-- Bootstrap modal opens when New Customer button is clicked -->
 <div class="modal fade" id="customerModal" tabindex="-1">
 
   <div class="modal-dialog modal-lg modal-dialog-centered">
 
     <div class="modal-content">
 
-      <!-- Modal header -->
       <div class="modal-header">
 
         <div>
@@ -1314,22 +1156,16 @@
 
       </div>
 
-
-      <!-- Modal body -->
       <div class="modal-body">
 
-        <!-- Customer creation/update form -->
         <form id="customerForm">
 
-          <!-- Hidden input stores customer ID when updating a customer -->
           <input type="hidden" id="customerId">
-
 
           <div class="row g-3">
 
-            <!-- First name -->
             <div class="col-md-6">
-              <label class="form-label">First name</label>
+              <label class="form-label" for="firstName">First name</label>
 
               <input class="form-control"
                      id="firstName"
@@ -1337,10 +1173,8 @@
                      pattern="[A-Za-z]+">
             </div>
 
-
-            <!-- Last name -->
             <div class="col-md-6">
-              <label class="form-label">Last name</label>
+              <label class="form-label" for="lastName">Last name</label>
 
               <input class="form-control"
                      id="lastName"
@@ -1348,10 +1182,8 @@
                      pattern="[A-Za-z]+">
             </div>
 
-
-            <!-- Email -->
             <div class="col-md-6">
-              <label class="form-label">Email</label>
+              <label class="form-label" for="email">Email</label>
 
               <input type="email"
                      class="form-control"
@@ -1359,10 +1191,8 @@
                      required>
             </div>
 
-
-            <!-- Phone number -->
             <div class="col-md-6">
-              <label class="form-label">Phone number</label>
+              <label class="form-label" for="phoneNumber">Phone number</label>
 
               <input class="form-control"
                      id="phoneNumber"
@@ -1370,20 +1200,29 @@
                      pattern="[0-9]+">
             </div>
 
+            <!-- Password is required for new customer registration.
+                 Leave it blank when updating an existing customer. -->
+            <div class="col-md-6" id="customerPasswordWrap">
+              <label class="form-label" for="password">Password</label>
 
-            <!-- Registration date -->
+              <input type="password"
+                     class="form-control"
+                     id="password"
+                     minlength="8"
+                     autocomplete="new-password"
+                     placeholder="Enter customer password">
+            </div>
+
             <div class="col-md-6">
-              <label class="form-label">Registration date</label>
+              <label class="form-label" for="registrationDate">Registration date</label>
 
               <input type="date"
                      class="form-control"
                      id="registrationDate">
             </div>
 
-
-            <!-- Customer status -->
             <div class="col-md-6">
-              <label class="form-label">Status</label>
+              <label class="form-label" for="customerStatus">Status</label>
 
               <select class="form-select" id="customerStatus">
                 <option value="ACTIVE">ACTIVE</option>
@@ -1393,19 +1232,14 @@
 
           </div>
 
-
-          <!-- JavaScript displays client-side/server-side validation errors here -->
           <div id="customerFormErrors" class="mt-3"></div>
 
-
-          <!-- Modal action buttons -->
           <div class="d-flex justify-content-end gap-2 mt-4">
 
             <button type="button" class="btn btn-light" data-bs-dismiss="modal">
               Cancel
             </button>
 
-            <!-- JavaScript handles customer form submission -->
             <button type="submit" class="btn btn-primary" id="saveCustomer">
               Save customer
             </button>
@@ -1424,7 +1258,7 @@
 
 
 <!-- ================================================= -->
-<!-- 7. PRODUCT CREATION MODAL -->
+<!-- 7. PRODUCT MODAL -->
 <!-- ================================================= -->
 
 <div class="modal fade" id="productModal" tabindex="-1">
@@ -1433,7 +1267,6 @@
 
     <div class="modal-content">
 
-      <!-- Modal header -->
       <div class="modal-header">
 
         <div>
@@ -1445,26 +1278,19 @@
 
       </div>
 
-
-      <!-- Modal body -->
       <div class="modal-body">
 
-        <!-- Product creation form -->
         <form id="productForm">
 
           <div class="row g-3">
 
-            <!-- Product name -->
             <div class="col-md-6">
-              <label class="form-label">Product name</label>
-
+              <label class="form-label" for="productName">Product name</label>
               <input class="form-control" id="productName" required>
             </div>
 
-
-            <!-- Category ID -->
             <div class="col-md-6">
-              <label class="form-label">Category ID</label>
+              <label class="form-label" for="productCategoryId">Category ID</label>
 
               <input type="number"
                      min="1"
@@ -1473,20 +1299,16 @@
                      required>
             </div>
 
-
-            <!-- Product description -->
             <div class="col-12">
-              <label class="form-label">Description</label>
+              <label class="form-label" for="productDescription">Description</label>
 
               <textarea class="form-control"
                         id="productDescription"
                         rows="2"></textarea>
             </div>
 
-
-            <!-- Product price -->
             <div class="col-md-6">
-              <label class="form-label">Unit price</label>
+              <label class="form-label" for="productPrice">Unit price</label>
 
               <input type="number"
                      min="0.01"
@@ -1496,13 +1318,11 @@
                      required>
             </div>
 
-
-            <!-- Product stock -->
             <div class="col-md-6">
-              <label class="form-label">Stock quantity</label>
+              <label class="form-label" for="productStock">Stock quantity</label>
 
               <input type="number"
-                     min="1"
+                     min="0"
                      class="form-control"
                      id="productStock"
                      required>
@@ -1510,19 +1330,14 @@
 
           </div>
 
-
-          <!-- JavaScript displays product validation errors here -->
           <div id="productFormErrors" class="mt-3"></div>
 
-
-          <!-- Modal action buttons -->
           <div class="d-flex justify-content-end gap-2 mt-4">
 
             <button type="button" class="btn btn-light" data-bs-dismiss="modal">
               Cancel
             </button>
 
-            <!-- JavaScript handles product creation -->
             <button type="submit" class="btn btn-primary">
               Create product
             </button>
@@ -1544,7 +1359,6 @@
 <!-- 8. EDIT CUSTOMER MODAL -->
 <!-- ================================================= -->
 
-<!-- JavaScript dynamically inserts the customer editing form -->
 <div class="modal fade" id="editCustomerModal" tabindex="-1">
 
   <div class="modal-dialog modal-dialog-centered">
@@ -1559,8 +1373,6 @@
 
       </div>
 
-
-      <!-- Dynamic customer editing form will be inserted here -->
       <div class="modal-body" id="editCustomerBody"></div>
 
     </div>
@@ -1574,94 +1386,174 @@
 <!-- 9. JAVASCRIPT LIBRARIES -->
 <!-- ================================================= -->
 
-<!-- jQuery: Used for DOM manipulation, events and AJAX requests -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-<!-- Bootstrap JavaScript: Handles modals, toasts and other Bootstrap components -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 
 <!-- ================================================= -->
-<!-- 10. APPLICATION JAVASCRIPT FILES -->
+<!-- 10. APPLICATION JAVASCRIPT -->
 <!-- ================================================= -->
 
-<!-- API configuration: Base URL and common API settings -->
 <script src="js/config.js"></script>
-
-<!-- Common functions: API requests, error handling, formatting, notifications, etc. -->
 <script src="js/common.js"></script>
 
-<!-- Dashboard functionality -->
 <script src="js/dashboard.js"></script>
-
-<!-- Customer management functionality -->
 <script src="js/customers.js"></script>
-
-<!-- Product management functionality -->
 <script src="js/products.js"></script>
-
-<!-- Category management functionality -->
 <script src="js/categories.js"></script>
-
-<!-- Order management functionality -->
 <script src="js/orders.js"></script>
-
-<!-- Payment management functionality -->
 <script src="js/payments.js"></script>
-
-<!-- Main application logic: Navigation, event listeners and initial page loading -->
 <script src="js/app.js"></script>
 
 
+<!-- ================================================= -->
+<!-- 11. AUTHENTICATION AND ROLE MANAGEMENT -->
+<!-- ================================================= -->
+
 <script>
-$(function () {
-  const token = localStorage.getItem("orderflow_token");
-  if (!token) return;
-  function decodePayload(t) {
-    try { return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); }
-    catch(e) { return null; }
-  }
-  const payload = decodePayload(token);
-  if (!payload || (payload.exp && payload.exp * 1000 <= Date.now())) {
-    localStorage.removeItem("orderflow_token");
-    window.location.replace("login.html");
-    return;
-  }
-  const roles = Array.isArray(payload.roles) ? payload.roles : [];
-  const admin = roles.includes("ROLE_ADMIN");
-  const user = roles.includes("ROLE_USER");
-  $("#signedInEmail").text(payload.sub || "Account");
-  $("#signedInRole").text(admin ? "Administrator" : (user ? "Customer" : "Authenticated"));
-  $(".admin-only").toggle(admin);
-  $(".user-only").toggle(user && !admin);
-  if (!admin && user) {
-    $(".side-nav [data-page='dashboard'], .side-nav [data-page='customers'], .side-nav [data-page='categories'], .side-nav [data-page='payments']").hide();
-    $(".side-nav [data-page='products'], .side-nav [data-page='orders'], .side-nav [data-page='my-orders']").show();
-  }
-  $("#logoutButton").on("click", function () {
-    localStorage.removeItem("orderflow_token");
-    window.location.replace("login.html");
+  $(function () {
+
+    // Get the currently authenticated user from common.js.
+    // getCurrentUser() also checks whether the JWT has expired.
+    const currentUser = getCurrentUser();
+
+    // If the token is missing or expired, return to login.
+    if (!currentUser) {
+      clearAuthentication();
+      window.location.replace("login.html");
+      return;
+    }
+
+    // Check the user's roles.
+    const isAdmin = hasRole("ADMIN");
+    const isUser = hasRole("USER");
+
+    // Display account information.
+    $("#signedInEmail").text(currentUser.email || "Account");
+
+    $("#signedInRole").text(
+            isAdmin ? "Administrator" :
+                    isUser ? "Customer" :
+                            "Authenticated"
+    );
+
+    // Show or hide role-specific elements.
+    $(".admin-only").toggle(isAdmin);
+    $(".user-only").toggle(isUser && !isAdmin);
+
+    // A normal USER should only access permitted pages.
+    if (!isAdmin && isUser) {
+
+      const allowedPages = ["products", "orders", "my-orders"];
+      const currentPage = window.location.hash.replace("#", "");
+
+      // Redirect users away from Admin pages.
+      if (!allowedPages.includes(currentPage)) {
+        window.location.hash = "my-orders";
+      }
+
+      // Open My Orders when a normal user signs in.
+      navigate(
+              allowedPages.includes(currentPage)
+                      ? currentPage
+                      : "my-orders"
+      );
+    }
+
+    // Logout.
+    $("#logoutButton").on("click", function () {
+      logout();
+    });
+
+    // Refresh My Orders.
+    $("#reloadMyOrders").on("click", function () {
+      loadMyOrders();
+    });
+
+    // Load orders automatically for a normal USER.
+    if (isUser && !isAdmin) {
+      loadMyOrders();
+    }
+
   });
-  if (!admin && user) {
-    const hash = location.hash.replace("#","");
-    if (!["products","orders","my-orders"].includes(hash)) location.hash = "my-orders";
-    navigate(location.hash.replace("#","") || "my-orders");
-  }
-  $("#reloadMyOrders").on("click", loadMyOrders);
-  if (user && !admin) loadMyOrders();
-});
-function loadMyOrders() {
-  $("#myOrdersResults").html('<div class="loading-state"><span class="spinner-border spinner-border-sm"></span> Loading your orders…</div>');
-  apiRequest({url:"/order/my-orders",method:"GET"})
-    .done(function (orders) {
-      const rows = (orders || []).map(o => `<tr>
-        <td>#${escapeHtml(o.orderId)}</td><td>${dateOnly(o.orderDate)}</td>
-        <td>${money(o.totalAmount)}</td><td><span class="status-pill">${escapeHtml(o.status || "—")}</span></td>
-      </tr>`);
-      $("#myOrdersResults").html(renderTable(["Order ID","Date","Total","Status"], rows));
+</script>
+
+
+<!-- ================================================= -->
+<!-- 12. MY ORDERS FUNCTION -->
+<!-- ================================================= -->
+
+<script>
+  function loadMyOrders() {
+
+    $("#myOrdersResults").html(`
+        <div class="loading-state">
+            <span class="spinner-border spinner-border-sm"></span>
+            Loading your orders…
+        </div>
+    `);
+
+    // The backend must identify the customer from the authenticated JWT.
+    // It must not trust a customer ID supplied by the frontend.
+    apiRequest({
+      url: "/order/my-orders",
+      method: "GET"
     })
-    .fail(function (xhr) { handleError(xhr, "#myOrdersResults"); });
-}
+
+            .done(function (orders) {
+
+              if (!Array.isArray(orders)) {
+                $("#myOrdersResults").html(`
+                <div class="alert alert-warning">
+                    Unexpected response received from the server.
+                </div>
+            `);
+                return;
+              }
+
+              if (orders.length === 0) {
+                $("#myOrdersResults").html(`
+                <div class="empty-state">
+                    <i class="bi bi-receipt"></i>
+                    <b>No orders found</b>
+                    <span>You have not placed any orders yet.</span>
+                </div>
+            `);
+                return;
+              }
+
+              const rows = orders.map(function (order) {
+
+                return `
+                <tr>
+                    <td>#${escapeHtml(order.orderId)}</td>
+                    <td>${escapeHtml(dateOnly(order.orderDate))}</td>
+                    <td>${escapeHtml(money(order.totalAmount))}</td>
+                    <td>
+                        <span class="status-pill">
+                            ${escapeHtml(order.status || "—")}
+                        </span>
+                    </td>
+                </tr>
+            `;
+
+              });
+
+              $("#myOrdersResults").html(
+                      renderTable(
+                              ["Order ID", "Date", "Total", "Status"],
+                              rows
+                      )
+              );
+
+            })
+
+            .fail(function (xhr) {
+              handleError(xhr, "#myOrdersResults");
+            });
+
+  }
 </script>
 
 </body>

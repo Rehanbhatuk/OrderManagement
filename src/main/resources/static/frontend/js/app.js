@@ -1,297 +1,314 @@
+
+// =====================================================
+// PAGE TITLES
+// =====================================================
+
 // Stores the title of each page.
-// The key represents the page name, and the value represents its display title.
 const pageTitles = {
-  dashboard: "Dashboard",
-  customers: "Customers",
-  products: "Products",
-  categories: "Categories",
-  orders: "Orders",
-  payments: "Payments",
-  "my-orders": "My orders"
+    dashboard: "Dashboard",
+    customers: "Customers",
+    products: "Products",
+    categories: "Categories",
+    orders: "Orders",
+    payments: "Payments",
+    "my-orders": "My orders"
 };
 
 
 // =====================================================
-// 1. NAVIGATION FUNCTION
+// 1. DATE HELPER
 // =====================================================
 
-function navigate(page) {
+// Returns today's date in YYYY-MM-DD format using local time.
+function getLocalDate() {
+    const date = new Date();
 
-  // Check whether the requested page exists.
-  // If it doesn't exist, navigate to the dashboard.
-  if (!pageTitles[page]) {
-    page = hasRole("ADMIN") ? "dashboard" : "my-orders";
-  }
-  if (!hasRole("ADMIN") && ["dashboard", "customers", "categories", "payments"].includes(page)) {
-    page = "my-orders";
-  }
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
-  // Hide all pages by removing the 'active' class.
-  $(".page-section").removeClass("active");
-
-  // Display the selected page by adding the 'active' class.
-  $("#page-" + page).addClass("active");
-
-
-  // Remove the active state from all sidebar navigation links.
-  $(".side-nav .nav-link").removeClass("active");
-
-  // Highlight the sidebar link corresponding to the selected page.
-  $(`.side-nav [data-page="${page}"]`).addClass("active");
-
-
-  // Update the main page heading.
-  $("#pageTitle").text(pageTitles[page]);
-
-
-  // Update the browser URL hash.
-  // Example: http://localhost:8080/#customers
-  location.hash = page;
-
-
-  // Close the sidebar (useful for mobile screens).
-  $("#sidebar").removeClass("show");
-
-
-  // Load data according to the selected page.
-  if (page === "dashboard") {
-    loadDashboard();
-  }
-
-  if (page === "customers") {
-    loadCustomers();
-  }
-  if (page === "my-orders") {
-    loadMyOrders();
-  }
+    return `${year}-${month}-${day}`;
 }
 
 
 // =====================================================
-// 2. DOCUMENT READY FUNCTION
+// 2. NAVIGATION FUNCTION
 // =====================================================
 
-// This function executes when the HTML document is ready.
-// All event listeners and initial page configurations
-// are registered inside this function.
+function navigate(page) {
+
+    // Check whether the requested page exists.
+    if (!pageTitles[page]) {
+        page = hasRole("ADMIN") ? "dashboard" : "my-orders";
+    }
+
+    // Restrict ADMIN-only pages for normal users.
+    if (
+        !hasRole("ADMIN") &&
+        ["dashboard", "customers", "categories", "payments"].includes(page)
+    ) {
+        page = "my-orders";
+    }
+
+    // Hide all pages.
+    $(".page-section").removeClass("active");
+
+    // Display the selected page.
+    $("#page-" + page).addClass("active");
+
+    // Remove active state from all navigation links.
+    $(".side-nav .nav-link").removeClass("active");
+
+    // Highlight the selected navigation link.
+    $(`.side-nav [data-page="${page}"]`).addClass("active");
+
+    // Update the page heading.
+    $("#pageTitle").text(pageTitles[page]);
+
+    // Update browser URL hash.
+    if (window.location.hash !== "#" + page) {
+        window.location.hash = page;
+    }
+
+    // Close sidebar on mobile.
+    $("#sidebar").removeClass("show");
+
+    // Load data according to selected page.
+    if (page === "dashboard") {
+        if (typeof loadDashboard === "function") {
+            loadDashboard();
+        }
+    }
+
+    if (page === "customers") {
+        if (typeof loadCustomers === "function") {
+            loadCustomers();
+        }
+    }
+
+    if (page === "my-orders") {
+        if (typeof loadMyOrders === "function") {
+            loadMyOrders();
+        } else {
+            console.error("loadMyOrders() function is not defined.");
+        }
+    }
+
+    if (page === "products") {
+        if (typeof loadProducts === "function") {
+            loadProducts();
+        }
+    }
+
+    if (page === "categories") {
+        if (typeof loadCategories === "function") {
+            loadCategories();
+        }
+    }
+
+    if (page === "orders") {
+        if (typeof loadOrders === "function") {
+            loadOrders();
+        }
+    }
+
+    if (page === "payments") {
+        if (typeof loadPayments === "function") {
+            loadPayments();
+        }
+    }
+}
+
+
+// =====================================================
+// 3. DOCUMENT READY FUNCTION
+// =====================================================
 
 $(function () {
 
+    // -------------------------------------------------
+    // A. DISPLAY TODAY'S DATE
+    // -------------------------------------------------
 
-  // -------------------------------------------------
-  // A. DISPLAY TODAY'S DATE
-  // -------------------------------------------------
+    const currentDate = new Date();
 
-  // Get the current date.
-  const currentDate = new Date();
+    const formattedDate = new Intl.DateTimeFormat("en-IN", {
+        dateStyle: "medium"
+    }).format(currentDate);
 
-  // Format the date according to Indian date conventions.
-  // Example: 19 Nov 2026
-  const formattedDate = new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium"
-  }).format(currentDate);
-
-  // Display the formatted date inside the element
-  // having ID 'todayLabel'.
-  $("#todayLabel").text(formattedDate);
+    $("#todayLabel").text(formattedDate);
 
 
-  // -------------------------------------------------
-  // B. SET DEFAULT DATE VALUES
-  // -------------------------------------------------
+    // -------------------------------------------------
+    // B. SET DEFAULT DATE VALUES
+    // -------------------------------------------------
 
-  // Get today's date in YYYY-MM-DD format.
-  const today = new Date().toISOString().slice(0, 10);
+    // Get today's local date.
+    const today = getLocalDate();
 
-  // Set today's date as the default value for these inputs.
-  $("#orderDate, #dashTo, #orderTo").val(today);
+    // Set default ending dates.
+    $("#orderDate, #dashTo, #orderTo").val(today);
 
+    // Get the first day of the current month.
+    const monthStart = new Date();
 
-  // Get the current date and change its day to 1.
-  // This gives us the first day of the current month.
-  const monthStart = new Date();
-  monthStart.setDate(1);
+    monthStart.setDate(1);
 
-  // Convert the month start date into YYYY-MM-DD format.
-  const firstDayOfMonth = monthStart.toISOString().slice(0, 10);
+    const firstDayOfMonth =
+        monthStart.getFullYear() + "-" +
+        String(monthStart.getMonth() + 1).padStart(2, "0") + "-" +
+        String(monthStart.getDate()).padStart(2, "0");
 
-  // Set the first day of the month as the default
-  // starting date for dashboard and order filters.
-  $("#dashFrom, #orderFrom").val(firstDayOfMonth);
-
-
-  // -------------------------------------------------
-  // C. SIDEBAR NAVIGATION CLICK EVENT
-  // -------------------------------------------------
-
-  // Attach a click event to all sidebar links
-  // having the 'data-page' attribute.
-  $(".side-nav [data-page]").on("click", function (e) {
-
-    // Prevent the default anchor/link behavior.
-    e.preventDefault();
-
-    // Get the value of the clicked element's data-page attribute.
-    // Example: data-page="customers" returns "customers".
-    const selectedPage = $(this).data("page");
-
-    // Navigate to the selected page.
-    navigate(selectedPage);
-
-  });
+    // Set default starting dates.
+    $("#dashFrom, #orderFrom").val(firstDayOfMonth);
 
 
-  // -------------------------------------------------
-  // D. NAVIGATION USING data-go ATTRIBUTE
-  // -------------------------------------------------
+    // -------------------------------------------------
+    // C. SIDEBAR NAVIGATION CLICK EVENT
+    // -------------------------------------------------
 
-  // Attach click events to elements having data-go.
-  // These elements can navigate to different pages
-  // from buttons or dashboard shortcuts.
-  $("[data-go]").on("click", function () {
+    $(".side-nav [data-page]").on("click", function (e) {
 
-    // Get the destination page from the data-go attribute.
-    const selectedPage = $(this).data("go");
+        e.preventDefault();
 
-    // Navigate to that page.
-    navigate(selectedPage);
+        const selectedPage = $(this).data("page");
 
-  });
+        navigate(selectedPage);
+
+    });
 
 
-  // -------------------------------------------------
-  // E. MOBILE SIDEBAR TOGGLE
-  // -------------------------------------------------
+    // -------------------------------------------------
+    // D. NAVIGATION USING data-go ATTRIBUTE
+    // -------------------------------------------------
 
-  // When the menu button is clicked,
-  // toggle the 'show' class on the sidebar.
-  $("#menuToggle").on("click", () => {
+    $("[data-go]").on("click", function () {
 
-    $("#sidebar").toggleClass("show");
+        const selectedPage = $(this).data("go");
 
-  });
+        navigate(selectedPage);
 
-
-  // -------------------------------------------------
-  // F. REFRESH CURRENT PAGE
-  // -------------------------------------------------
-
-  // When the refresh button is clicked,
-  // reload the currently selected page.
-  $("#refreshPage").on("click", () => {
-
-    // Get the current page name from the URL hash.
-    // Example: #customers becomes customers.
-    const currentPage = location.hash.replace("#", "");
-
-    // If no page is specified, open the dashboard.
-    // Otherwise, navigate to the current page again.
-    navigate(currentPage || "dashboard");
-
-  });
+    });
 
 
-  // -------------------------------------------------
-  // G. CUSTOMER SEARCH TYPE CHANGE EVENT
-  // -------------------------------------------------
+    // -------------------------------------------------
+    // E. MOBILE SIDEBAR TOGGLE
+    // -------------------------------------------------
 
-  // Execute this function whenever the customer
-  // search type dropdown value changes.
-  $("#customerSearchType").on("change", function () {
+    $("#menuToggle").on("click", () => {
 
-    // Get the selected search type.
-    const searchType = this.value;
+        $("#sidebar").toggleClass("show");
 
-    // If the search type is ID:
-    // Change placeholder to 'Enter customer ID'
-    // and input type to number.
-    //
-    // Otherwise:
-    // Change placeholder to 'Enter email address'
-    // and input type to email.
+    });
 
-    $("#customerSearchValue")
-        .attr(
-            "placeholder",
-            searchType === "id"
-                ? "Enter customer ID"
-                : "Enter email address"
-        )
-        .attr(
-            "type",
-            searchType === "id"
-                ? "number"
-                : "email"
+
+    // -------------------------------------------------
+    // F. REFRESH CURRENT PAGE
+    // -------------------------------------------------
+
+    $("#refreshPage").on("click", () => {
+
+        const currentPage = window.location.hash.replace("#", "");
+
+        navigate(
+            currentPage ||
+            (hasRole("ADMIN") ? "dashboard" : "my-orders")
         );
 
-  });
+    });
 
 
-  // -------------------------------------------------
-  // H. PRODUCT SEARCH TYPE CHANGE EVENT
-  // -------------------------------------------------
+    // -------------------------------------------------
+    // G. CUSTOMER SEARCH TYPE CHANGE EVENT
+    // -------------------------------------------------
 
-  // Execute this function whenever the product
-  // search type dropdown value changes.
-  $("#productSearchType").on("change", function () {
+    $("#customerSearchType").on("change", function () {
 
-    // Check whether the selected search type is price.
-    const price = this.value === "price";
+        const searchType = this.value;
+
+        $("#customerSearchValue")
+            .attr(
+                "placeholder",
+                searchType === "id"
+                    ? "Enter customer ID"
+                    : "Enter email address"
+            )
+            .attr(
+                "type",
+                searchType === "id"
+                    ? "number"
+                    : "email"
+            );
+
+    });
 
 
-    // Show the 'To Price' input when searching by price.
-    // Hide it for other search types.
-    $("#productToWrap").toggleClass("d-none", !price);
+    // -------------------------------------------------
+    // H. PRODUCT SEARCH TYPE CHANGE EVENT
+    // -------------------------------------------------
+
+    $("#productSearchType").on("change", function () {
+
+        const price = this.value === "price";
+
+        // Show or hide To Price input.
+        $("#productToWrap").toggleClass("d-none", !price);
+
+        // Update label.
+        $("#productValueWrap label").text(
+            price ? "From price" : "Value"
+        );
+
+        // Set placeholders.
+        const placeholders = {
+            id: "Product ID",
+            name: "Exact product name",
+            category: "Category ID",
+            price: "From price"
+        };
+
+        $("#productSearchValue").attr(
+            "placeholder",
+            placeholders[this.value] || "Enter value"
+        );
+
+    });
 
 
-    // Update the label according to the selected search type.
-    $("#productValueWrap label").text(
-        price ? "From price" : "Value"
+    // -------------------------------------------------
+    // I. CHECK BACKEND API CONNECTION
+    // -------------------------------------------------
+
+    if (typeof checkApi === "function") {
+        checkApi();
+    }
+
+
+    // -------------------------------------------------
+    // J. INITIAL PAGE LOAD
+    // -------------------------------------------------
+
+    const initialPage = window.location.hash.replace("#", "");
+
+    navigate(
+        initialPage ||
+        (hasRole("ADMIN") ? "dashboard" : "my-orders")
     );
 
 
-    // Update the placeholder dynamically.
-    // Different search types have different placeholders.
-    const placeholders = {
-      id: "Product ID",
-      name: "Exact product name",
-      category: "Category ID",
-      price: "From price"
-    };
+    // -------------------------------------------------
+    // K. HANDLE BROWSER BACK/FORWARD NAVIGATION
+    // -------------------------------------------------
 
-    // Set the appropriate placeholder in the input field.
-    $("#productSearchValue").attr(
-        "placeholder",
-        placeholders[this.value]
-    );
+    $(window).on("hashchange", function () {
 
-  });
+        const selectedPage = window.location.hash.replace("#", "");
 
+        // Navigate only if a valid page exists.
+        if (pageTitles[selectedPage]) {
+            navigate(selectedPage);
+        }
 
-  // -------------------------------------------------
-  // I. CHECK BACKEND API CONNECTION
-  // -------------------------------------------------
-
-  // Call checkApi() to check whether the backend API
-  // is accessible.
-  checkApi();
-
-
-  // -------------------------------------------------
-  // J. INITIAL PAGE LOAD
-  // -------------------------------------------------
-
-  // Read the page name from the browser URL hash.
-  //
-  // Example:
-  // URL: http://localhost:8080/#products
-  // Result: products
-  //
-  // If no hash exists, open the dashboard.
-
-  const initialPage = location.hash.replace("#", "");
-
-  // Display the initial page and load its data.
-  navigate(initialPage || (hasRole("ADMIN") ? "dashboard" : "my-orders"));
+    });
 
 });

@@ -40,7 +40,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/customer/register", "/login").permitAll()
+                        .requestMatchers("/customer/register", "/login","/frontend/**").permitAll()
 
                         .anyRequest().authenticated())
 

@@ -1,21 +1,21 @@
 # Backend API map (verified against the supplied Spring Boot source)
 
-Base URL: `http://localhost:8080`
+Base URL: `window.location.origin` (the frontend uses the same host and port from which it is opened)
 
 | Module | Endpoint | Method | Required parameters / body | Request JSON / response |
 |---|---|---:|---|---|
-| Customers | `/customer/add` | POST | JSON body | `Customer`: `firstName`, `lastName`, `email`, `phoneNumber`, `registrationDate`, `status`, `id`. Returns text. |
+| Customers | `/customer/register` | POST | JSON body | `Customer`: `firstName`, `lastName`, `email`, `phoneNumber`, `registrationDate`, `status`, `id`. Returns text. |
 | Customers | `/customer/get-by-email/{email}` | GET | Path variable `email` | Returns `Customer`; 404 text if missing. The service mapper does not populate `id`. |
-| Customers | `/customer/get-by-id/{id}` | GET | Path variable `id` | Returns `Customer`; 404 text if missing. The service mapper does not populate `id`. |
+| Customers | `/customer/get-by-customerId/{customerId}` | GET | Path variable `id` | Returns `Customer`; 404 text if missing. The service mapper does not populate `id`. |
 | Customers | `/customer/update` | POST | JSON body | Same `Customer` DTO; `id` identifies row. Returns text. SQL updates name, phone, status, email; registration date is not updated. |
 | Customers | `/customer/get/active` | GET | None | `List<Customer>`; service mapper sets `id`, but reads `phone_number` while other customer SQL uses `phone_no`; status is not set in the mapper. |
 | Products | `/product/add` | POST | JSON body | `Product`: `productName`, `description`, `categoryId`, `price`, `stockQuantity`. Returns empty body. |
 | Products | `/product/update/stock?productId={id}&newStock={n}` | POST | Query parameters `productId`, `newStock` | No JSON body; returns empty body. |
 | Products | `/product/by-name/{productName}` | GET | Path variable `productName` | `Product` or null. |
-| Products | `/product/by-id/{productId}` | GET | Path variable `productId` | `Product` or null. |
+| Products | `/product/by-productId/{productId}` | GET | Path variable `productId` | `Product` or null. |
 | Products | `/product/by-category/{categoryId}` | GET | Path variable `categoryId` | `List<Product>`. |
 | Products | `/product/between-price?fromPrice={a}&toPrice={b}` | GET | Query parameters `fromPrice`, `toPrice` | `List<Product>`. |
-| Products | `/product/price-by-id/{productId}` | GET | Path variable `productId` | Numeric price. |
+| Products | `/product/price-by-productId/{productId}` | GET | Path variable `productId` | Numeric price. |
 | Categories | `/add/category` | POST | JSON body | `Category`: `categoryName`, `description`, `activeStatus`. Returns empty body. |
 | Orders | `/order/add` | POST | JSON body | `OrderDto`: `customerId`, `orderDate`, `totalAmount`, `status`, `productsList`. Each list item uses `Product`: `productId`, `quantity`, `price`. Returns text. |
 | Orders | `/order/get-order-between-dates/{fromDate}/{toDate}` | GET | Path dates in `yyyy-MM-dd` format | `List<OrderDto>`; order headers only, no products list populated. |
